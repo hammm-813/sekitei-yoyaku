@@ -92,12 +92,12 @@ function noticeProblem(n){if(n.multi)return'一つの通知に複数の予約番
 
 const log=(r,by,at,act,detail)=>{r.history=[...(r.history||[]),{by,at,act,detail:detail||''}].slice(-200)};
 function diffs(v,f){return Object.keys(f).filter(k=>FM[k]&&!blank(f[k])&&f[k]!==v[k]).map(k=>({k,from:blank(v[k])?null:v[k],to:f[k]}))}
-function newRes(n,by,at){return{id:rid(n.channel,n.otaNo),channel:n.channel,otaNo:n.otaNo,macraId:n.macraId||'',status:'active',review:'pending',noticeAt:n.noticeAt||'',v:clone(n.f),over:{},bad:n.bad||[],ai:!!n.ai,notices:[],assign:{nights:{},confirmed:false},history:[],ack:{},createdAt:at,rev:0}}
+function newRes(n,by,at){return{id:rid(n.channel,n.otaNo),channel:n.channel,otaNo:n.otaNo,macraId:n.macraId||'',status:'active',review:'pending',noticeAt:n.noticeAt||'',v:clone(n.f),over:{},bad:n.bad||[],notices:[],assign:{nights:{},confirmed:false},history:[],ack:{},createdAt:at,rev:0}}
 /* 取込。既存予約への反映は必ず pending(担当者確認待ち)を経由する */
 function ingest(cur,n,by,at){
   const prob=noticeProblem(n);if(prob)return{result:'held',msg:prob};
   if(cur&&cur.notices.some(x=>x.hash===n.hash))return{result:'dup',msg:'取込済みの通知です。予約は変わりません'};
-  const note={hash:n.hash,type:n.type,noticeAt:n.noticeAt||'',at,source:n.source,raw:n.raw,f:n.f,blob:n.blob||''};
+  const note={hash:n.hash,type:n.type,noticeAt:n.noticeAt||'',at,source:n.source,raw:n.raw,f:n.f};
   if(!cur){
     if(n.type==='cancel')return{result:'held',msg:'取消通知ですが、元の予約が見つかりません'};
     const r=newRes(n,by,at);r.notices=[note];if(n.type==='change')r.bad=[...r.bad,'変更通知ですが元の予約がありません。新規分の取込漏れを確認してください'];
@@ -169,7 +169,6 @@ function issues(r,m){
   if((!blank(v.men)||!blank(v.women))&&!blank(v.adults)&&(v.men||0)+(v.women||0)!==v.adults)w('GEN',`男女内訳(男${v.men??'?'}・女${v.women??'?'})と大人${v.adults}名が合いません`);
   (r.bad||[]).forEach((b,i)=>w('BAD'+i,b));
   if(!blank(v.allergy))w('ALG','アレルギーの記載があります。原文を確認してください');
-  if(r.ai)w('AI','AIで読み取った予約です。全項目を原文と見比べてください');
   if(r.afterCancel)w('AFT','取消後に通知が届いています');
   return o.map(x=>({...x,ack:x.level==='warn'&&!!r.ack?.[x.code]}));
 }
