@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ホテル石庭 予約業務</title>
+<style>
+/* VOICE 毎日使う予約事務の道具。静かで読みやすい
+   IDEA 帳場の台帳。砂紋の帯と、紙の帳票
+   PICTURE 予約一覧と原文照合そのもの
+   COLOUR 白と石の灰、資料と同じ深い青緑、注意は薄茶
+   TYPE 端末の日本語ゴシック
+   LAYOUT 左に業務順の案内、右に作業面。狭い画面では上に案内 */
+:root{color-scheme:light dark;--bg:light-dark(#eceeeb,#141a1a);--sf:light-dark(#fff,#1d2525);--ink:light-dark(#152b33,#e6ecea);--mut:light-dark(#55666a,#9fb0af);--ln:light-dark(#d3d9d6,#344141);--pri:light-dark(#0c6f6b,#58c0b8);--pin:light-dark(#fff,#082220);--tint:light-dark(#e3f0ed,#1c3836);--tan:light-dark(#fbeed9,#3d301a);--tani:light-dark(#7a4b06,#f0c987);--red:light-dark(#a82a20,#ff9d90);--redb:light-dark(#fde8e4,#44211d);--side:#103638}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:18px 0 6px}p{margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;width:100%;min-height:40px;font-size:16px}textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--pri)}
+.b{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:8px 14px;min-height:42px;cursor:pointer;white-space:nowrap}.b:hover{border-color:var(--pri)}.b.p{background:var(--pri);border-color:var(--pri);color:var(--pin);font-weight:700}.b.d{color:var(--red)}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+#app{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100%}
+#side{background:var(--side) repeating-radial-gradient(circle at 50% 108%,transparent 0 13px,#ffffff14 13px 14px) no-repeat;color:#e9f1ef;padding:22px 12px;position:sticky;top:0;height:100vh}
+#side b{display:block;font-size:18px;padding:0 10px}#side small{display:block;padding:0 10px 18px;color:#b4cbc8;font-size:13px}
+#nav a{display:flex;justify-content:space-between;gap:8px;color:inherit;text-decoration:none;padding:10px;border-radius:6px;white-space:nowrap}#nav a:hover{background:#ffffff14}#nav a[aria-current]{background:#e9f1ef;color:#103638;font-weight:700}#nav i{font-style:normal;background:#f2c98b;color:#3b2500;border-radius:9px;padding:0 7px;font-size:13px;line-height:20px;align-self:center}
+#main{padding:22px clamp(16px,2.4vw,34px) 60px;max-width:1500px;width:100%}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input,.row>select{width:auto}
+.sf{background:var(--sf);border-radius:8px;padding:16px;margin-bottom:14px}.mut{color:var(--mut);font-size:13px}
+.t{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;white-space:nowrap;background:var(--bg);color:var(--mut)}.t.ok{background:var(--tint);color:var(--pri)}.t.warn,.t.chg,.t.hold{background:var(--tan);color:var(--tani)}.t.bad{background:var(--redb);color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:14px;align-items:start}
+.lst{background:var(--sf);border-radius:8px;overflow:hidden}.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;padding:11px 14px;cursor:pointer}.it:hover{background:var(--tint)}.it[aria-current]{background:var(--tint)}.it b{font-size:16px}.it span:nth-child(3){grid-column:1/-1}
+.n{padding:9px 12px;border-radius:6px;margin:0 0 8px;background:var(--tan);color:var(--tani)}.n.r{background:var(--redb);color:var(--red)}.n.g{background:var(--tint);color:var(--ink)}.n label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.cmp{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 inherit;font-family:inherit;background:var(--bg);padding:12px;border-radius:6px;max-height:560px;overflow:auto}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px}.fg label{font-size:13px;color:var(--mut)}.fg .w{grid-column:1/-1}.fg em{font-style:normal;color:var(--tani)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:middle}td.r{text-align:right;white-space:nowrap}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px}.sum div{white-space:nowrap}.sum b{font-size:24px;margin-right:3px}
+.bd td,.bd th{border:1px solid var(--ln);text-align:center;padding:6px;min-width:84px}.bd td.f{background:var(--tint);cursor:pointer}.bd td.u{background:var(--tan)}.bd td.x{color:var(--mut);background:var(--bg)}
+canvas{max-width:100%;height:auto;display:block;border:1px solid var(--ln);margin-bottom:10px;background:#fff}
+dialog{border:0;border-radius:10px;background:var(--sf);color:var(--ink);padding:20px;width:min(720px,94vw);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:8px;z-index:9;max-width:92vw}#toast:empty{display:none}
+details>summary{cursor:pointer;padding:6px 0;font-weight:600}.st{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}.calc{display:grid;grid-template-columns:1fr auto;gap:3px 14px;max-width:420px}.calc b{font-size:22px}
+@media(max-width:980px){#app{display:block}#side{position:sticky;height:auto;padding:8px 10px;z-index:5;background-image:none}#side small{display:none}#side>b{font-size:15px;padding:0 6px 4px}#nav{display:flex;overflow-x:auto}#nav a{flex:none;padding:8px 10px}.two{grid-template-columns:minmax(0,1fr)}.two.sel>.l{display:none}.two:not(.sel)>.d{display:none}}
+@media(min-width:981px){.bk{display:none}.two>.l{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;border-radius:8px}}
+@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}h1{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><aside id="side"><b>ホテル石庭</b><small>予約業務支援システム</small><nav id="nav"></nav></aside><main id="main"><p>予約を読み込んでいます…</p></main></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script src="core.js"></script><script src="sample.js"></script><script src="print.js"></script><script src="app.js"></script>
+</body></html>
