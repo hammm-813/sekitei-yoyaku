@@ -1,6 +1,6 @@
 /* 説明用データ。実在の予約・プラン・部屋ではない */
 (function(root){
-function make(today,C){
+function make(today,C,full){
 const D=n=>C.addD(today,n),T=(n,t)=>D(n)+' '+t;
 const masters={
 plans:[['rakuten','R-101','【記念日】会席プラン','記念日会席','料理A','和室'],['jalan','J-201','選べる会席プラン','会席スタンダード','料理A','和室'],['booking','','Dinner and Breakfast Plan','会席スタンダード','料理A','和室'],['yahoo','Y-11','グループ歓迎プラン','グループ会席','料理B','特別室'],['rurubu','','春夏秋冬 会席プラン','会席スタンダード','料理A','和室'],['knt','K-7','家族旅行プラン','ファミリー','料理C','和室'],['yukoyuko','YK-3','平日お得プラン','平日会席','料理C','和室'],['hp','','朝食付きプラン','朝食付き','なし','和洋室']].map(([channel,code,name,inName,course,roomType],i)=>({channel,code,name,inName,course,roomType,meals:i===7?'朝食':'夕朝食',from:'',to:''})),
@@ -31,6 +31,18 @@ const put=(q,rooms,v,t)=>{const x=S[id(q)];C.nights(x.v).forEach(d=>x.assign.nig
 put('JLN',[{no:'201',pax:4}],'食事処','18:30');put('BKG',[{no:'202',pax:2}],'食事処','18:00');put('MC-',[{no:'301',pax:2}],'食事処','18:30');
 ['JLN','BKG'].forEach(q=>{S[id(q)]=C.printed(S[id(q)],masters,'',at)});S[id('JLN')]=C.macraSet(S[id('JLN')],masters,'done','',at);
 texts.slice(10).forEach(go);
+if(full){ // 仮台帳の見え方を確かめるための70室と直予約(すべて架空)
+ const ex=Object.fromEntries(masters.rooms.map(r=>[r.no,r])),rooms=[];
+ for(let f=2;f<=6;f++)for(let i=1;i<=14;i++){const no=f+String(i).padStart(2,'0');rooms.push(ex[no]||{no,type:f===3?'和洋室':'和室',cap:f===3?4:5,off:'',note:no==='614'?'宴会向け':''})}
+ masters.rooms=rooms;masters.venues[0].cap=100;
+ ['小宴会場 梅','中宴会場','大広間1','大広間2','大広間3'].forEach((name,i)=>masters.venues.push({name,kind:'小宴会場',cap:[16,40,60,60,60][i],slots:'18:00,18:30,19:00'}));
+ masters.plans.push(...[['直予約 2食付','料理A','夕朝食'],['直予約 朝食付','なし','朝食']].map(([name,course,meals])=>({channel:'macra',code:'',name,inName:name,course,roomType:'和室',meals,from:'',to:''})));
+ const nos=['204','206','207','208','210','401','402','403','404','405','406','408','409','411','412','601','602','603','605','606','608','609','611','613'];
+ nos.forEach((no,i)=>{const eat=i%5!==4,n=2+(i*7)%3,mc='MC-6'+String(i+1).padStart(3,'0');
+  const p=C.parse(base('直予約',mc,'新規予約',T(-10,'10:00'),{チェックイン日:D(1),泊数:i%6===0?2:1,代表者:'架空'+String(i+1).padStart(2,'0'),大人:n,部屋数:1,マクラID:mc,プラン名:eat?'直予約 2食付':'直予約 朝食付'}),{source:'直接登録'}),k=C.rid(p.channel,p.otaNo);
+  let x=C.confirm(C.ingest(null,p,'',at).r,masters,'',at).r;const bf={venue:'食事処',time:i%2?'08:00':'07:30',table:''};
+  C.nights(x.v).forEach(d=>x.assign.nights[d]={rooms:[{no,pax:n}],...(eat?{dinner:{venue:'食事処',time:['18:00','18:30','19:00'][i%3],table:''}}:{}),breakfast:bf});x.assign.confirmed=true;
+  x=C.macraSet(C.printed(x,masters,'',at),masters,'done','',at);S[k]=x})}
 Object.values(S).forEach(x=>x.demo=true);
 return{masters,res:Object.values(S),text:texts[3].replace('YHO-900404','YHO-901111').replace('サンプルD','サンプルK').replace(/大人:7\n男性:4\n女性:3/,'大人:2')};
 }
