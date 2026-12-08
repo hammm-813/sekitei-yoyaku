@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ホテル石庭 予約業務</title>
+<style>
+/* VOICE 毎日使う予約事務の道具。静かで読みやすい
+   IDEA 帳場の台帳。砂紋の帯と、紙の帳票
+   PICTURE 予約一覧と原文照合そのもの
+   COLOUR 白と石の灰、資料と同じ深い青緑、注意は薄茶
+   TYPE 端末の日本語ゴシック
+   LAYOUT 左に業務順の案内、右に作業面。狭い画面では上に案内 */
+:root{color-scheme:light dark;--bg:light-dark(#eceeeb,#141a1a);--sf:light-dark(#fff,#1d2525);--ink:light-dark(#152b33,#e6ecea);--mut:light-dark(#55666a,#9fb0af);--ln:light-dark(#d3d9d6,#344141);--pri:light-dark(#0c6f6b,#58c0b8);--pin:light-dark(#fff,#082220);--tint:light-dark(#e3f0ed,#1c3836);--tan:light-dark(#fbeed9,#3d301a);--tani:light-dark(#7a4b06,#f0c987);--red:light-dark(#a82a20,#ff9d90);--redb:light-dark(#fde8e4,#44211d);--side:#103638}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:18px 0 6px}p{margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;width:100%;min-height:40px;font-size:16px}textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--pri)}
+.b{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:8px 14px;min-height:42px;cursor:pointer;white-space:nowrap}.b:hover{border-color:var(--pri)}.b.p{background:var(--pri);border-color:var(--pri);color:var(--pin);font-weight:700}.b.d{color:var(--red)}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+#app{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100%}
+#side{background:var(--side) repeating-radial-gradient(circle at 50% 108%,transparent 0 13px,#ffffff14 13px 14px) no-repeat;color:#e9f1ef;padding:22px 12px;position:sticky;top:0;height:100vh}
+#side b{display:block;font-size:18px;padding:0 10px}#side small{display:block;padding:0 10px 18px;color:#b4cbc8;font-size:13px}
+#nav a{display:flex;justify-content:space-between;gap:8px;color:inherit;text-decoration:none;padding:10px;border-radius:6px;white-space:nowrap}#nav a:hover{background:#ffffff14}#nav a[aria-current]{background:#e9f1ef;color:#103638;font-weight:700}#nav i{font-style:normal;background:#f2c98b;color:#3b2500;border-radius:9px;padding:0 7px;font-size:13px;line-height:20px;align-self:center}
+#main{padding:22px clamp(16px,2.4vw,34px) 60px;max-width:1500px;width:100%}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input,.row>select{width:auto}
+.sf{background:var(--sf);border-radius:8px;padding:16px;margin-bottom:14px}.mut{color:var(--mut);font-size:13px}
+.t{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;white-space:nowrap;background:var(--bg);color:var(--mut)}.t.ok{background:var(--tint);color:var(--pri)}.t.warn,.t.chg,.t.hold{background:var(--tan);color:var(--tani)}.t.bad{background:var(--redb);color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:14px;align-items:start}
+.lst{background:var(--sf);border-radius:8px;overflow:hidden}.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;padding:11px 14px;cursor:pointer}.it:hover{background:var(--tint)}.it[aria-current]{background:var(--tint)}.it b{font-size:16px}.it span:nth-child(3){grid-column:1/-1}
+.n{padding:9px 12px;border-radius:6px;margin:0 0 8px;background:var(--tan);color:var(--tani)}.n.r{background:var(--redb);color:var(--red)}.n.g{background:var(--tint);color:var(--ink)}.n label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.cmp{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 inherit;font-family:inherit;background:var(--bg);padding:12px;border-radius:6px;max-height:560px;overflow:auto}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px}.fg label{font-size:13px;color:var(--mut)}.fg .w{grid-column:1/-1}.fg em{font-style:normal;color:var(--tani)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:middle}td.r{text-align:right;white-space:nowrap}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px}.sum div{white-space:nowrap}.sum b{font-size:24px;margin-right:3px}
+.bd td,.bd th{border:1px solid var(--ln);text-align:center;padding:6px;min-width:84px}.bd td.f{background:var(--tint);cursor:pointer}.bd td.u{background:var(--tan)}.bd td.x{color:var(--mut);background:var(--bg)}
+canvas{max-width:100%;height:auto;display:block;border:1px solid var(--ln);margin-bottom:10px;background:#fff}
+dialog{border:0;border-radius:10px;background:var(--sf);color:var(--ink);padding:20px;width:min(720px,94vw);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:8px;z-index:9;max-width:92vw}#toast:empty{display:none}
+details>summary{cursor:pointer;padding:6px 0;font-weight:600}.st{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}.calc{display:grid;grid-template-columns:1fr auto;gap:3px 14px;max-width:420px}.calc b{font-size:22px}
+@media(max-width:980px){#app{display:block}#side{position:sticky;height:auto;padding:8px 10px;z-index:5;background-image:none}#side small{display:none}#side>b{font-size:15px;padding:0 6px 4px}#nav{display:flex;overflow-x:auto}#nav a{flex:none;padding:8px 10px}.two{grid-template-columns:minmax(0,1fr)}.two.sel>.l{display:none}.two:not(.sel)>.d{display:none}}
+@media(min-width:981px){.bk{display:none}.two>.l{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;border-radius:8px}}
+@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}h1{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><aside id="side"><b>ホテル石庭</b><small>予約業務支援システム</small><nav id="nav"></nav><div id="me"></div></aside><main id="main"><p>予約を読み込んでいます…</p></main></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script>/* 業務ロジック(画面・保存先に依存しない)。金額・曜日・変換はすべて決められたルールで処理する */
+(function(root){
+const CH=[['rakuten','楽天トラベル','楽天|rakuten'],['yahoo','Yahoo!トラベル','yahoo|ヤフー'],['jalan','じゃらん','じゃらん|jalan'],['yukoyuko','ゆこゆこ','ゆこゆこ'],['yumeyado','ゆめやど','ゆめやど'],['rurubu','るるぶトラベル','るるぶ'],['agoda','Agoda','agoda|アゴダ'],['expedia','Expedia','expedia|エクスペディア'],['booking','Booking.com','booking|ブッキング'],['knt','近畿日本ツーリスト','近畿日本|knt'],['hp','公式HP','公式|自社'],['macra','直予約・旅行会社','直予約|旅行会社|電話|マクラ']].map(([id,name,re])=>({id,name,re:new RegExp(re,'i')}));
+const chName=id=>(CH.find(c=>c.id===id)||{name:id||'経路不明'}).name;
+const findCh=s=>{s=nf(s);const c=CH.find(c=>c.id===s||c.name===s)||CH.find(c=>c.re.test(s));return c?c.id:''};
+// [key,表示名,型,通知での項目名,区分]
+const F=[
+['checkin','宿泊日','date','チェックイン日|宿泊日|到着日|チェックイン','宿泊'],
+['nights','泊数','num','泊数|宿泊日数','宿泊'],
+['arrival','到着予定','time','到着予定|到着予定時刻|チェックイン時刻|チェックイン予定時刻|到着時刻|チェックイン時間','宿泊'],
+['guest','代表者','text','代表者|宿泊者名|氏名|お名前|宿泊代表者|宿泊者|代表者名','お客様'],
+['booker','予約者(別の場合)','text','予約者|予約者名|幹事名','お客様'],
+['phone','電話','text','電話|電話番号|連絡先|tel','お客様'],
+['address','住所','text','住所','お客様'],
+['group','グループ名','text','グループ名|団体名','お客様'],
+['adults','大人','num','大人|大人人数','人数'],['men','うち男性','num','男性|大人男性','人数'],['women','うち女性','num','女性|大人女性','人数'],
+['children','子供','num','子供|小人|子ども|小学生','人数'],['infants','幼児','num','幼児|乳幼児','人数'],['rooms','部屋数','num','部屋数|室数|予約部屋数','人数'],
+['planName','OTAプラン名','text','プラン|プラン名|宿泊プラン|商品名','プラン'],['planCode','プランコード','text','プランコード|商品コード|プランid','プラン'],['otaRoom','予約の部屋タイプ','text','部屋タイプ|客室タイプ|部屋|客室','プラン'],
+['base','元の宿泊代','num','宿泊代|宿泊料金|元の宿泊代|宿泊料金合計|合計料金|料金合計|宿泊代合計','料金'],
+['hotelCoupon','宿クーポン(ホテル負担)','num','宿クーポン|ホテル負担クーポン|施設クーポン|施設負担クーポン','料金'],
+['points','顧客利用ポイント','num','ポイント|利用ポイント|ポイント利用|ポイント利用額','料金'],
+['agencyCoupon','旅行会社負担クーポン','num','旅行会社クーポン|旅行会社負担クーポン|サイトクーポン|サイト負担クーポン','料金'],
+['otherDiscount','原資不明の割引','num','割引|クーポン|割引額|クーポン割引|クーポン利用額','料金'],
+['statedTotal','通知の割引後合計','num','割引後合計|お支払合計|請求合計|割引後料金','料金'],
+['prepaid','事前決済額','num','事前決済|事前決済額|カード決済額|オンライン決済額','料金'],
+['onsite','通知の現地支払額','num','現地支払|現地支払額|現地払い','料金'],
+['payMethod','支払方法','text','支払方法|決済方法|お支払方法','料金'],['currency','通貨','text','通貨','料金'],
+['transport','交通手段','text','交通|交通手段|お越しの方法','補足'],['mealWish','食事希望時間','time','食事時間|希望食事時間|夕食時間|夕食希望時間','補足'],
+['request','要望','area','要望|備考|ご要望|お客様要望|連絡事項|特記事項','補足'],['allergy','アレルギー(原文)','area','アレルギー','補足'],['memo','担当メモ','area','担当メモ','補足']
+].map(([k,label,type,al,sec])=>({k,label,type,al:al.split('|'),sec}));
+const M={otaNo:'予約番号|予約id|ota予約番号|bookingnumber|bookingid',channel:'販売経路|サイト名|経路|旅行会社名|予約サイト|販売元',type:'通知種別|区分|種別|通知区分',noticeAt:'通知日時|受付日時|予約受付日時|変更日時|取消日時|送信日時|予約日時',macraId:'マクラid|マクラ予約id|マクラ予約番号',checkout:'チェックアウト日|チェックアウト|出発日',pax:'人数|宿泊人数|利用人数'};
+const LAB={};F.forEach(f=>f.al.forEach(a=>LAB[a.toLowerCase()]=f.k));Object.entries(M).forEach(([k,v])=>v.split('|').forEach(a=>LAB[a]=k));
+F.forEach(f=>{const a=f.label.toLowerCase();if(!LAB[a])LAB[a]=f.k});
+const FM=Object.fromEntries(F.map(f=>[f.k,f]));
+function nf(s){return String(s??'').normalize('NFKC').trim()}
+const pad=n=>String(n).padStart(2,'0');
+function num(s){const t=nf(s).replace(/[,¥\\円名泊室人様\s]/g,'').replace(/ポイント|pt/gi,'');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):null}
+function date(s){const m=nf(s).match(/(\d{4})\D{1,2}(\d{1,2})\D{1,2}(\d{1,2})/);if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);return d.getMonth()===m[2]-1&&d.getDate()===+m[3]?`${m[1]}-${pad(m[2])}-${pad(m[3])}`:null}
+function time(s){const m=nf(s).match(/(\d{1,2})(?:[:時])(\d{1,2})?/);return m&&+m[1]<30&&+(m[2]||0)<60?pad(m[1])+':'+pad(m[2]||0):null}
+function dt(s){const d=date(s);if(!d)return null;const t=time(nf(s).replace(/^.*?\d{4}\D{1,2}\d{1,2}\D{1,2}\d{1,2}/,''));return t?d+' '+t:null}
+const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return iso(d)};
+const wd=s=>s?'日月火水木金土'[toD(s).getDay()]:'';
+const jd=s=>s?`${+s.slice(0,4)}年${+s.slice(5,7)}月${+s.slice(8)}日(${wd(s)})`:'未確認';
+const sd=s=>s?`${+s.slice(5,7)}/${+s.slice(8)}(${wd(s)})`:'未確認';
+const yen=n=>n==null||n===''?'未確認':Number(n).toLocaleString('ja-JP')+'円';
+const blank=v=>v==null||v==='';
+function cast(k,v){if(blank(v))return null;const t=FM[k]?FM[k].type:'text';return t==='num'?num(v):t==='date'?date(v):t==='time'?time(v):nf(v)}
+const nights=v=>v.checkin&&v.nights>0?Array.from({length:Math.min(v.nights,60)},(_,i)=>addD(v.checkin,i)):[];
+const pax=v=>(v.adults||0)+(v.children||0);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function hash(s){let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)+s.length}
+const rid=(ch,no)=>ch+'__'+nf(no).replace(/[^A-Za-z0-9_-]/g,c=>'~'+c.codePointAt(0).toString(16));
+
+/* 通知テキスト→項目。書かれていない値は作らない */
+function parse(raw,hint={}){
+  const n={channel:hint.channel||'',otaNo:'',type:'',noticeAt:'',macraId:'',f:{},bad:[],raw:String(raw).slice(0,12000),source:hint.source||'メール'};
+  const nos=new Set;let last=null;
+  const put=(k,val)=>{
+    if(blank(val))return;
+    if(k==='otaNo'){nos.add(nf(val));n.otaNo=n.otaNo||nf(val);return}
+    if(k==='channel'){n.channel=findCh(val)||n.channel;return}
+    if(k==='type'){n.type=/取消|キャンセル/.test(val)?'cancel':/変更/.test(val)?'change':/新規|予約/.test(val)?'new':'';return}
+    if(k==='noticeAt'){n.noticeAt=dt(val)||n.noticeAt;return}
+    if(k==='macraId'){n.macraId=nf(val);return}
+    if(k==='checkout'){n.checkout=date(val);return}
+    if(k==='pax'){const s=nf(val);let any=0;[['adults',/大人\D{0,2}(\d+)/],['men',/男性?\D{0,2}(\d+)/],['women',/女性?\D{0,2}(\d+)/],['children',/(?:子供|子ども|小人|小学生)\D{0,2}(\d+)/],['infants',/幼児\D{0,2}(\d+)/]].forEach(([q,re])=>{const m=s.match(re);if(m){any=1;put(q,m[1])}});if(!any)n.bad.push(`人数「${s}」の内訳を読み取れません`);return}
+    if(FM[k].type==='num'&&/USD|US\$|\$|EUR|€/i.test(nf(val)))n.f.currency=/EUR|€/i.test(val)?'EUR':'USD';
+    const x=cast(k,FM[k].type==='num'?nf(val).replace(/USD|US\$|\$|EUR|€/gi,''):val);
+    if(x==null){n.bad.push(`${FM[k].label}「${nf(val)}」を読み取れません`);return}
+    if(!blank(n.f[k])&&n.f[k]!==x){n.bad.push(`${FM[k].label}が通知内で一致しません(${n.f[k]} / ${x})`);return}
+    n.f[k]=x};
+  const lines=String(raw).split(/\r?\n/);
+  for(const line of lines){
+    const s=nf(line);if(!s){last=null;continue}
+    const m=s.match(/^[■●◆○・*\-\s]*(?:【(.+?)】\s*:?|\[(.+?)\]\s*:?|([^::=]{1,16}?)\s*[:=])\s*(.*)$/);
+    const key=m&&LAB[(m[1]||m[2]||m[3]).replace(/\s/g,'').toLowerCase()];
+    if(key){put(key,m[4]);last=['request','allergy','address'].includes(key)?key:null}
+    else if(last&&n.f[last])n.f[last]+='\n'+s;
+  }
+  const head=lines.slice(0,4).map(nf).join(' ');
+  if(!n.type)n.type=/(取消|キャンセル)(通知|のお知らせ|連絡)/.test(head)?'cancel':/変更(通知|のお知らせ|連絡)/.test(head)?'change':/(新規|予約)(予約)?(通知|のお知らせ|連絡)/.test(head)?'new':'';
+  if(!n.channel)n.channel=findCh(head);
+  if(n.checkout&&n.f.checkin){const d=Math.round((toD(n.checkout)-toD(n.f.checkin))/864e5);if(blank(n.f.nights)&&d>0)n.f.nights=d;else if(d!==n.f.nights)n.bad.push('泊数とチェックアウト日が一致しません')}
+  n.multi=nos.size>1;n.hash=nhash(n);return n;
+}
+// 同じ内容の通知は経路(メール・FAX)が違っても同じ印になる
+function nhash(n){return hash([n.channel,n.otaNo,n.type,n.noticeAt,JSON.stringify(Object.entries(n.f).sort())].join('|'))}
+const splitNotices=t=>String(t).split(/^[==]{5,}\s*$/m).map(s=>s.trim()).filter(Boolean);
+function noticeProblem(n){if(n.multi)return'一つの通知に複数の予約番号があります';if(!n.channel)return'販売経路が分かりません';if(!n.otaNo)return'予約番号がありません';if(!n.type)return'新規・変更・取消の種別が分かりません';return''}
+
+const log=(r,by,at,act,detail)=>{r.history=[...(r.history||[]),{by,at,act,detail:detail||''}].slice(-200)};
+function diffs(v,f){return Object.keys(f).filter(k=>FM[k]&&!blank(f[k])&&f[k]!==v[k]).map(k=>({k,from:blank(v[k])?null:v[k],to:f[k]}))}
+function newRes(n,by,at){return{id:rid(n.channel,n.otaNo),channel:n.channel,otaNo:n.otaNo,macraId:n.macraId||'',status:'active',review:'pending',noticeAt:n.noticeAt||'',v:clone(n.f),over:{},bad:n.bad||[],notices:[],assign:{nights:{},confirmed:false},history:[],ack:{},createdAt:at,rev:0}}
+/* 取込。既存予約への反映は必ず pending(担当者確認待ち)を経由する */
+function ingest(cur,n,by,at){
+  const prob=noticeProblem(n);if(prob)return{result:'held',msg:prob};
+  if(cur&&cur.notices.some(x=>x.hash===n.hash))return{result:'dup',msg:'取込済みの通知です。予約は変わりません'};
+  const note={hash:n.hash,type:n.type,noticeAt:n.noticeAt||'',at,source:n.source,raw:n.raw,f:n.f};
+  if(!cur){
+    if(n.type==='cancel')return{result:'held',msg:'取消通知ですが、元の予約が見つかりません'};
+    const r=newRes(n,by,at);r.notices=[note];if(n.type==='change')r.bad=[...r.bad,'変更通知ですが元の予約がありません。新規分の取込漏れを確認してください'];
+    log(r,by,at,'予約を取込',`${n.source}・${n.type==='change'?'変更':'新規'}`);return{result:'new',msg:'新しい予約として登録',r};
+  }
+  const r=clone(cur);const top=[r.noticeAt,r.pending?.noticeAt||''].sort().pop();
+  const push=res=>{r.notices=[...r.notices,{...note,result:res}].slice(-15)};
+  if(n.macraId&&!r.macraId)r.macraId=n.macraId;
+  if(n.noticeAt&&top&&n.noticeAt<top){push('stale');log(r,by,at,'古い通知を受信(反映せず)',n.noticeAt);return{result:'stale',msg:'古い通知のため、記録だけ残しました',r}}
+  if(r.status==='cancelled'){push('resend');if(n.type==='cancel'){log(r,by,at,'取消通知を再受信');return{result:'dup',msg:'取消済みです',r}}
+    log(r,by,at,'取消後に通知を受信(復活させず)');r.afterCancel=true;return{result:'held2',msg:'取消済みの予約です。復活させず記録だけ残しました',r}}
+  const order=n.noticeAt?'':'通知日時がなく、新旧を判定できません';
+  if(n.type==='cancel'){push('pending');r.pending={kind:'cancel',noticeAt:n.noticeAt||top,diffs:[],order,bad:n.bad};r.review='pending';log(r,by,at,'取消通知を受信');return{result:'cancel',msg:'取消の確認待ちにしました',r}}
+  // 同一通知の別経路(メール→FAX)は空欄の補完、違いは確認待ち
+  const base=n.type==='new'?{...r.v,...Object.fromEntries((r.pending?.diffs||[]).map(d=>[d.k,d.to]))}:r.v;
+  let ds=diffs(base,n.f);
+  if(n.type==='new'){const fill=ds.filter(d=>d.from==null);fill.forEach(d=>r.v[d.k]=d.to);ds=ds.filter(d=>d.from!=null);
+    if(!ds.length){push('fill');if(fill.length&&r.review==='done')r.review='pending';log(r,by,at,'別の通知で補完',fill.map(d=>FM[d.k].label).join('、')||'同じ内容');return{result:'fill',msg:fill.length?`同じ予約に${fill.length}項目を補完`:'同じ予約の通知です。変更なし',r}}}
+  else if(!ds.length&&!order&&!r.pending){push('same');r.noticeAt=n.noticeAt;log(r,by,at,'変更通知を受信(差分なし)');return{result:'same',msg:'変更通知ですが差分はありません',r}}
+  if(r.pending?.kind==='cancel'){push('pending');r.pending.order='取消通知の後に別の通知が届いています。販売元に確認してください';r.review='pending';return{result:'change',msg:'取消確認中の予約に別の通知が届きました',r}}
+  push('pending');const old=r.pending?.diffs||[];
+  r.pending={kind:n.type==='new'?'conflict':'change',noticeAt:n.noticeAt||top,diffs:[...old.filter(o=>!(o.k in n.f)),...ds].map(d=>({...d,manual:!!r.over[d.k]})),order,bad:n.bad||[]};
+  r.review='pending';log(r,by,at,n.type==='new'?'内容が違う通知を受信':'変更通知を受信',r.pending.diffs.map(d=>FM[d.k].label).join('、'));
+  return{result:'change',msg:`${r.pending.diffs.length}項目の変更を確認待ちにしました`,r};
+}
+const KEY=['checkin','nights','adults','children','infants','rooms','planName','planCode','group'];
+function touch(r,keys){ // 宿泊条件が変わったら割当を再確認に戻す
+  if(!keys.some(k=>KEY.includes(k)))return;const keep=nights(r.v),had=Object.keys(r.assign.nights).length;
+  Object.keys(r.assign.nights).forEach(d=>{if(!keep.includes(d))delete r.assign.nights[d]});
+  if(had){r.assign.confirmed=false;r.assign.recheck='予約内容が変わったため、部屋・会場の再確認が必要です'}
+}
+function applyPending(cur,keys,by,at){
+  const r=clone(cur),p=r.pending;if(!p)return r;
+  if(p.kind==='cancel'){r.status='cancelled';r.review='done';r.noticeAt=p.noticeAt;r.assign.confirmed=false;delete r.pending;log(r,by,at,'取消を確定');return r}
+  const use=p.diffs.filter(d=>keys.includes(d.k)),un=p.diffs.filter(d=>!keys.includes(d.k));
+  use.forEach(d=>{r.v[d.k]=d.to;delete r.over[d.k];});r.bad=p.bad||[];r.ack={};r.noticeAt=p.noticeAt;delete r.pending;touch(r,use.map(d=>d.k));
+  log(r,by,at,'変更を確定',use.map(d=>`${FM[d.k].label}:${d.from??'空欄'}→${d.to}`).join(' / ')+(un.length?`(反映せず:${un.map(d=>FM[d.k].label).join('、')})`:''));r.review='pending';return r;
+}
+function rejectPending(cur,by,at,why){const r=clone(cur);log(r,by,at,r.pending?.kind==='cancel'?'取消通知を反映せず':'変更を反映せず',why);if(r.pending)r.noticeAt=r.pending.noticeAt;delete r.pending;return r}
+function edit(cur,f,by,at,why){
+  const r=clone(cur),ch=Object.keys(f).filter(k=>FM[k]&&(f[k]??null)!==(r.v[k]??null));if(!ch.length)return null;
+  const tx=ch.map(k=>`${FM[k].label}:${r.v[k]??'空欄'}→${f[k]??'空欄'}`).join(' / ');ch.forEach(k=>{r.v[k]=f[k]??null;r.over[k]=true});
+  touch(r,ch);r.review='pending';r.ack={};if(r.pending)r.pending.diffs=r.pending.diffs.map(d=>({...d,from:r.v[d.k]??null,manual:!!r.over[d.k]})).filter(d=>d.from!==d.to);
+  log(r,by,at,'項目を訂正',tx+(why?`(理由:${why})`:''));return r;
+}
+function plan(r,m){const v=r.v;if(blank(v.planCode)&&blank(v.planName))return null;
+  return(m.plans||[]).find(p=>(p.channel===r.channel||p.channel==='*')&&(p.code?nf(p.code)===nf(v.planCode):nf(p.name)===nf(v.planName)&&!blank(p.name))&&(!p.from||!v.checkin||v.checkin>=p.from)&&(!p.to||!v.checkin||v.checkin<=p.to))||null}
+function rate(r,m){
+  const v=r.v,hc=v.hotelCoupon||0,pt=v.points||0,ac=v.agencyCoupon||0,od=v.otherDiscount||0,is=[];
+  const ok=(m.settings?.hotelCouponChannels||['rakuten','jalan']).includes(r.channel);
+  const e=(code,msg)=>is.push({code,level:'stop',msg});
+  const cur=nf(v.currency||'JPY').toUpperCase();
+  if(!['JPY','円','日本円'].includes(cur))e('CUR',`通貨が ${cur} です。円換算の扱いを確認してください`);
+  if([v.base,hc,pt,ac,od,v.prepaid].some(x=>x<0))e('NEG','マイナスの金額があります');
+  if(od>0)e('SRC',`割引 ${yen(od)} の負担元が不明です。宿・旅行会社のどちらかに振り分けてください`);
+  if(hc>0&&!ok)e('HC',`${chName(r.channel)}の宿クーポンは処理ルールが未登録です`);
+  const has=!blank(v.base),net=has?v.base-(ok?hc:0):null,point=pt+ac;
+  if(has&&net<0)e('NEG2','宿クーポンが宿泊代を超えています');
+  if(has&&!blank(v.statedTotal)){const c=v.base-hc-pt-ac-od;if(c!==v.statedTotal)e('SUM',`通知の割引後合計 ${yen(v.statedTotal)} と計算結果 ${yen(c)} が一致しません`)}
+  return{base:v.base??null,hc:ok?hc:0,net,points:pt,agency:ac,point,prepaid:v.prepaid??null,issues:is};
+}
+function issues(r,m){
+  const v=r.v,o=[];if(r.status==='cancelled')return o;
+  const s=(code,msg)=>o.push({code,level:'stop',msg}),w=(code,msg)=>o.push({code,level:'warn',msg});
+  ['checkin','nights','guest','adults','rooms','base'].forEach(k=>{if(k==='base'&&r.channel==='macra')return;if(blank(v[k]))s('MISS_'+k,`${FM[k].label}がありません`)});
+  if(v.nights<1&&!blank(v.nights)||v.rooms<1&&!blank(v.rooms))s('ZERO','泊数・部屋数を確認してください');
+  if(r.channel!=='macra'){if(blank(v.planName)&&blank(v.planCode))s('MISS_plan','プラン名がありません');else if(!plan(r,m))s('PLAN',`未登録のプランです:${v.planName||v.planCode}`)}
+  o.push(...rate(r,m).issues);
+  if((!blank(v.men)||!blank(v.women))&&!blank(v.adults)&&(v.men||0)+(v.women||0)!==v.adults)w('GEN',`男女内訳(男${v.men??'?'}・女${v.women??'?'})と大人${v.adults}名が合いません`);
+  (r.bad||[]).forEach((b,i)=>w('BAD'+i,b));
+  if(!blank(v.allergy))w('ALG','アレルギーの記載があります。原文を確認してください');
+  if(r.afterCancel)w('AFT','取消後に通知が届いています');
+  return o.map(x=>({...x,ack:x.level==='warn'&&!!r.ack?.[x.code]}));
+}
+function confirm(cur,m,by,at){const is=issues(cur,m);if(cur.pending)return{err:'先に変更・取消の内容を確定してください'};if(is.some(i=>i.level==='stop'))return{err:'未解決の項目があります:'+is.find(i=>i.level==='stop').msg};if(is.some(i=>!i.ack))return{err:'確認事項にチェックを入れてください'};const r=clone(cur);r.review='done';log(r,by,at,'内容を確認完了');return{r}}
+function stage(r){if(r.status==='cancelled')return['取消済','off'];if(r.pending)return r.pending.kind==='cancel'?['取消確認待ち','bad']:[r.pending.kind==='conflict'?'内容相違':'変更あり','chg'];if(r.review==='hold')return['保留','hold'];if(r.review==='done')return['確認完了','ok'];return['要確認','warn']}
+const meals=(r,m)=>plan(r,m)?.meals||(r.channel==='macra'?(r.v.mealPlan||'夕朝食'):'未確認');
+const has=(ml,x)=>ml==='夕朝食'||ml===x||ml==='未確認';
+/* 割当チェック */
+function venueHint(r,all,m){const g=nf(r.v.group);let n=pax(r.v);if(g)all.forEach(x=>{if(x.id!==r.id&&x.status==='active'&&nf(x.v.group)===g&&x.v.checkin===r.v.checkin)n+=pax(x.v)});return{n,kind:n>=7?'小宴会場':'食事処'}}
+function checkAssign(r,as,all,m){
+  const err=[],warn=[];
+  for(const d of nights(r.v)){const a=as[d]||{},rooms=(a.rooms||[]).filter(x=>x.no),t=sd(d);
+    if(rooms.length!==r.v.rooms)err.push(`${t} 予約は${r.v.rooms}室ですが、${rooms.length}室が選ばれています`);
+    if(new Set(rooms.map(x=>x.no)).size!==rooms.length)err.push(`${t} 同じ部屋が二度選ばれています`);
+    const tot=rooms.reduce((s,x)=>s+(+x.pax||0),0),all3=pax(r.v)+(r.v.infants||0);
+    if(rooms.length&&tot!==all3)err.push(`${t} 部屋ごとの人数合計${tot}名が、予約の${all3}名と合いません`);
+    for(const x of rooms){const rm=(m.rooms||[]).find(q=>q.no===x.no);
+      if(!rm){err.push(`${x.no}は部屋マスタにありません`);continue}
+      if(+x.pax>rm.cap)err.push(`${t} ${x.no}の定員${rm.cap}名を超えています(${x.pax}名)`);
+      if(nf(rm.off).includes(d))err.push(`${t} ${x.no}は使用不可日です`);
+      const p=plan(r,m);if(p?.roomType&&rm.type!==p.roomType)warn.push(`${t} ${x.no}は${rm.type}です(プランは${p.roomType})`);
+      const o=all.find(q=>q.id!==r.id&&q.status==='active'&&nights(q.v).includes(d)&&(q.assign.nights[d]?.rooms||[]).some(y=>y.no===x.no));
+      if(o)err.push(`${t} ${x.no}は${o.v.guest||o.otaNo}様と重複しています`)}
+    const ml=meals(r,m);
+    for(const[k,l]of[['dinner','夕食'],['breakfast','朝食']]){const e=a[k]||{};
+      if(!has(ml,l)){if(e.venue)err.push(`${t} ${l}なしのプランに会場が設定されています`);continue}
+      if(!e.venue||!e.time){err.push(`${t} ${l}の会場・時間が未設定です`);continue}
+      const vn=(m.venues||[]).find(q=>q.name===e.venue);if(!vn){err.push(`${e.venue}は会場マスタにありません`);continue}
+      let sum=pax(r.v);all.forEach(q=>{if(q.id!==r.id&&q.status==='active'&&nights(q.v).includes(d)){const z=q.assign.nights[d]?.[k];if(z&&z.venue===e.venue&&z.time===e.time){sum+=pax(q.v);if(z.table&&e.table&&z.table===e.table)err.push(`${t} ${l} ${e.venue}の卓「${e.table}」は${q.v.guest}様と重複しています`)}}});
+      if(sum>vn.cap)err.push(`${t} ${l} ${e.venue} ${e.time}は定員${vn.cap}名を超えます(合計${sum}名)`);
+      if(k==='dinner'){const h=venueHint(r,all,m);if(vn.kind!==h.kind)warn.push(`${t} ${h.n}名の基本ルールは${h.kind}です`)}}
+  }
+  return{err,warn:[...new Set(warn)]};
+}
+const aState=r=>r.assign.confirmed?['割当済','ok']:r.assign.recheck?['再確認','chg']:Object.keys(r.assign.nights).length?['割当中','warn']:['未割当','none'];
+const roomTxt=(r,d)=>{const a=r.assign.nights[d];return a?.rooms?.filter(x=>x.no).map(x=>x.no).join('・')||'未割当'};
+const mealTxt=e=>e?.venue?`${e.venue}${e.table?' '+e.table:''} ${e.time||'時間未設定'}`:'未設定';
+/* 帳票・マクラの「版」は出力時の内容と現在の内容の比較で判定する */
+function cardFields(r,m){
+  const v=r.v,p=plan(r,m),q=rate(r,m),ns=nights(v),u=x=>blank(x)?'未確認':String(x);
+  const per=f=>{const t=ns.map(d=>f(d));return!t.length?'未割当':new Set(t).size===1?t[0]:ns.map((d,i)=>sd(d)+' '+t[i]).join('\n')};
+  return[['宿泊日',jd(v.checkin)+(v.nights?` ${v.nights}泊`:' 泊数未確認')],['代表者',u(v.guest)+(v.guest?' 様':'')],['電話',u(v.phone)],['住所',u(v.address)],
+  ['人数・部屋数',`大人${v.adults??'?'}名${!blank(v.men)||!blank(v.women)?`(男${v.men??'?'}・女${v.women??'?'})`:''}${v.children?` 子供${v.children}名`:''}${v.infants?` 幼児${v.infants}名`:''} ${v.rooms??'?'}室`],
+  ['到着予定',u(v.arrival)],['交通手段',u(v.transport)],['販売経路',chName(r.channel)],['予約番号',r.otaNo],['マクラID',u(r.macraId)],
+  ['プラン',p?.inName||v.planName||'未確認'],['料理',p?.course||'要確認'],['食事条件',meals(r,m)],['部屋タイプ',p?.roomType||v.otaRoom||'要確認'],
+  ['部屋番号',per(d=>roomTxt(r,d))+(r.assign.confirmed||!Object.keys(r.assign.nights).length?'':'(未確定)')],
+  ['希望食事時間',u(v.mealWish)],['確定夕食',per(d=>mealTxt(r.assign.nights[d]?.dinner))],['確定朝食',per(d=>mealTxt(r.assign.nights[d]?.breakfast))],
+  ['元の宿泊代',yen(v.base)],['宿クーポン',yen(v.hotelCoupon||0)],['館内処理後の宿泊代',q.issues.length?'要確認':yen(q.net)],['ポイント',yen(q.point)],['ポイント内訳',`ポイント${yen(q.points)} / 旅行会社クーポン${yen(q.agency)}`],['事前決済額',blank(v.prepaid)?'なし・未確認':yen(v.prepaid)],['支払方法',u(v.payMethod)],
+  ['要望',v.request||'なし'],['アレルギー',v.allergy||'記載なし'],['担当メモ',v.memo||'']];
+}
+const snap=(r,m)=>r.status+'|'+JSON.stringify(cardFields(r,m));
+function cardState(r,m){if(!r.card)return['未出力','none'];return r.card.snap===hash(snap(r,m))?[`出力済 改訂${r.card.rev}`,'ok']:['再出力','chg']}
+function printed(cur,m,by,at){const r=clone(cur);r.card={rev:(r.card?.rev||0)+1,at,by,snap:hash(snap(r,m)),fields:cardFields(r,m)};log(r,by,at,`予約カードを出力(改訂${r.card.rev})`);return r}
+function cardDiff(r,m){if(!r.card?.fields)return[];const o=Object.fromEntries(r.card.fields);return cardFields(r,m).filter(([k,v])=>o[k]!==v).map(([k,v])=>({k,from:o[k]||'',to:v}))}
+const MK=['部屋番号','確定夕食','確定朝食','料理','部屋タイプ','到着予定','交通手段','館内処理後の宿泊代','ポイント','事前決済額','要望','アレルギー'];
+const macraItems=(r,m)=>{const o=Object.fromEntries(cardFields(r,m));return MK.map(k=>[k,o[k]])};
+const msnap=(r,m)=>hash(JSON.stringify(macraItems(r,m)));
+function macraState(r,m){const x=r.macra;if(!x||x.st==='none')return['未反映','none'];if(x.snap!==msnap(r,m))return['再反映','chg'];return{checking:['結果確認待ち','warn'],done:['反映済','ok'],fail:['失敗・不明','bad']}[x.st]}
+function macraSet(cur,m,st,by,at){const r=clone(cur);r.macra={st,snap:msnap(r,m),at,by};log(r,by,at,'マクラ反映:'+({checking:'入力した(確認待ち)',done:'反映を確認',fail:'失敗・成功不明',none:'未反映に戻す'}[st]));return r}
+function sheet(d,all,m){
+  const act=all.filter(r=>r.status==='active'),stay=act.filter(r=>nights(r.v).includes(d)),bf=act.filter(r=>nights(r.v).includes(addD(d,-1)));
+  const first=r=>roomTxt(r,d);
+  const rows=stay.map(r=>({r,room:first(r),a:r.assign.nights[d]||{},p:plan(r,m),ml:meals(r,m)})).sort((a,b)=>a.room.localeCompare(b.room,'ja',{numeric:true}));
+  const sum=(l,f)=>l.reduce((s,r)=>s+f(r),0),V=(l,k)=>sum(l,r=>r.v[k]||0);
+  const din=rows.filter(x=>has(x.ml,'夕食')).map(x=>x.r),bfr=bf.filter(r=>has(meals(r,m),'朝食'));
+  const ck=[];rows.forEach(({r,ml})=>{const g=(r.v.guest||r.otaNo)+'様',a=(t)=>ck.push({id:r.id,msg:g+':'+t});const st=stage(r);if(st[1]!=='ok')a('予約内容が'+st[0]);if(!r.assign.confirmed)a('部屋・会場が'+aState(r)[0]);if(ml==='未確認')a('食事条件が未確認');const ms=macraState(r,m);if(ms[1]!=='ok')a('マクラが'+ms[0]);const cs=cardState(r,m);if(cs[0]==='再出力')a('予約カードの再出力が必要')});
+  const courses={};rows.filter(x=>has(x.ml,'夕食')).forEach(x=>{const k=x.p?.course||'要確認';courses[k]=(courses[k]||0)+pax(x.r.v)});
+  return{d,rows,bf:bfr,ck,courses,tot:{groups:stay.length,rooms:V(stay,'rooms'),adults:V(stay,'adults'),children:V(stay,'children'),infants:V(stay,'infants'),dinner:sum(din,r=>pax(r.v)),breakfast:sum(bfr,r=>pax(r.v)),inn:stay.filter(r=>r.v.checkin===d).length,out:bf.filter(r=>!stay.includes(r)).length}};
+}
+const sheetSnap=(s,m)=>{const o={};[...s.rows.map(x=>x.r),...s.bf].forEach(r=>{o[r.id]={h:hash(snap(r,m)),g:r.v.guest||r.otaNo}});return o};
+function sheetDiff(old,s,m){const now=sheetSnap(s,m),o=[];if(!old)return o;for(const k in now)if(!old[k])o.push({id:k,g:now[k].g,t:'追加'});else if(old[k].h!==now[k].h)o.push({id:k,g:now[k].g,t:'変更'});for(const k in old)if(!now[k])o.push({id:k,g:old[k].g,t:'対象外(取消・日程変更)'});return o}
+function csv(t){const R=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;r.push(c);R.push(r);r=[];c=''}else c+=x}if(c||r.length){r.push(c);R.push(r)}return R.filter(r=>r.some(x=>x.trim()))}
+function csvNotices(t,source){const R=csv(t);if(R.length<2)return[];const h=R[0];return R.slice(1).map(r=>parse(h.map((k,i)=>`${nf(k)}:${(r[i]||'').replace(/\r?\n/g,' ')}`).join('\n'),{source}))}
+function reconcile(ns,all){const o=[],seen=new Set,hit=n=>all.find(r=>n.macraId&&r.macraId===n.macraId||n.otaNo&&r.otaNo===n.otaNo&&(!n.channel||r.channel===n.channel));
+  const dates=ns.map(n=>n.f.checkin).filter(Boolean).sort();
+  ns.forEach(n=>{const r=hit(n),name=n.f.guest||n.otaNo||n.macraId||'不明';if(!r){o.push({t:'システムに未登録',g:name,msg:'マクラにあり、システムにありません'});return}
+    if(seen.has(r.id))o.push({t:'重複候補',g:name,id:r.id,msg:'マクラの一覧に同じ予約が二度あります'});seen.add(r.id);
+    if(r.status==='cancelled')o.push({t:'状態の相違',g:name,id:r.id,msg:'システムでは取消済みです'});
+    ['checkin','nights','adults','children','rooms'].forEach(k=>{if(!blank(n.f[k])&&(r.v[k]??0)!==n.f[k])o.push({t:'内容の相違',g:name,id:r.id,msg:`${FM[k].label}:システム ${r.v[k]??'空欄'} / マクラ ${n.f[k]}`})})});
+  if(dates.length)all.filter(r=>r.status==='active'&&r.v.checkin>=dates[0]&&r.v.checkin<=dates[dates.length-1]&&!seen.has(r.id)).forEach(r=>o.push({t:'マクラに見当たらない',g:r.v.guest,id:r.id,msg:'取消とは断定できません。取得範囲・連携遅れ・取消を確認してください'}));
+  return{list:o,matched:seen.size,total:ns.length}}
+root.Core={CH,F,FM,chName,findCh,nf,num,date,time,dt,addD,iso,wd,jd,sd,yen,blank,cast,nights,pax,clone,hash,rid,parse,nhash,splitNotices,noticeProblem,log,ingest,applyPending,rejectPending,edit,plan,rate,issues,confirm,stage,meals,has,venueHint,checkAssign,aState,roomTxt,mealTxt,cardFields,cardState,printed,cardDiff,macraItems,macraState,macraSet,sheet,sheetSnap,sheetDiff,csv,csvNotices,reconcile};
+if(typeof module!=='undefined')module.exports=root.Core;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>/* 説明用データ。実在の予約・プラン・部屋ではない */
+(function(root){
+function make(today,C){
+const D=n=>C.addD(today,n),T=(n,t)=>D(n)+' '+t;
+const masters={
+plans:[['rakuten','R-101','【記念日】会席プラン','記念日会席','料理A','和室'],['jalan','J-201','選べる会席プラン','会席スタンダード','料理A','和室'],['booking','','Dinner and Breakfast Plan','会席スタンダード','料理A','和室'],['yahoo','Y-11','グループ歓迎プラン','グループ会席','料理B','特別室'],['rurubu','','春夏秋冬 会席プラン','会席スタンダード','料理A','和室'],['knt','K-7','家族旅行プラン','ファミリー','料理C','和室'],['yukoyuko','YK-3','平日お得プラン','平日会席','料理C','和室'],['hp','','朝食付きプラン','朝食付き','なし','和洋室']].map(([channel,code,name,inName,course,roomType],i)=>({channel,code,name,inName,course,roomType,meals:i===7?'朝食':'夕朝食',from:'',to:''})),
+rooms:[['201','和室',5],['202','和室',5],['203','和室',5],['205','和室',4],['301','和洋室',4],['302','和洋室',4],['501','特別室',8],['502','特別室',8]].map(([no,type,cap],i)=>({no,type,cap,off:i===3?D(2):''})),
+venues:[{name:'食事処',kind:'食事処',cap:24,slots:'18:00,18:30,19:00,7:30,8:00'},{name:'小宴会場 松',kind:'小宴会場',cap:20,slots:'18:00,18:30,19:00,7:30,8:00'},{name:'小宴会場 竹',kind:'小宴会場',cap:12,slots:'18:00,18:30,19:00'}],
+settings:{hotelCouponChannels:['rakuten','jalan'],paper:'A5'}};
+const n=(o,ex='')=>Object.entries(o).map(([k,v])=>k+':'+v).join('\n')+(ex?'\n'+ex:'');
+const base=(ch,no,type,at,o)=>n({通知種別:type,販売経路:ch,予約番号:no,通知日時:at,...o});
+const texts=[
+base('楽天トラベル','RKT-900101','新規予約',T(-3,'10:12'),{チェックイン日:D(2),泊数:1,代表者:'サンプルA',電話:'000-0000-0001',住所:'説明用住所1',大人:2,男性:1,女性:1,部屋数:1,プランコード:'R-101',プラン名:'【記念日】会席プラン',宿泊料金:'46,000円',クーポン割引:'2,000円',ポイント利用:'1,500',到着予定時刻:'15:30',支払方法:'現地払い',要望:'結婚記念日です。'}),
+base('じゃらん','JLN-900202','新規予約',T(-4,'18:40'),{チェックイン日:D(1),泊数:1,代表者:'サンプルB',電話:'000-0000-0002',大人:4,男性:2,女性:2,部屋数:1,プランコード:'J-201',プラン名:'選べる会席プラン',宿泊料金:'54,000円',宿クーポン:'5,400円',割引後合計:'48,600円',到着予定時刻:'16:30',交通手段:'自家用車',夕食希望時間:'18:30',支払方法:'現地払い',マクラID:'MC-4002'}),
+base('Booking.com','BKG-900303','新規予約',T(-5,'09:00'),{チェックイン日:D(1),泊数:2,代表者:'サンプルC',電話:'000-0000-0003',大人:2,部屋数:1,プラン名:'Dinner and Breakfast Plan',宿泊料金:'88,000円',事前決済額:'88,000円',到着予定時刻:'16:30',支払方法:'オンライン決済'}),
+base('Yahoo!トラベル','YHO-900404','新規予約',T(-2,'21:05'),{チェックイン日:D(1),泊数:1,代表者:'サンプルD',電話:'000-0000-0004',大人:7,男性:4,女性:3,部屋数:1,プランコード:'Y-11',プラン名:'グループ歓迎プラン',宿泊料金:'126,000円',旅行会社クーポン:'6,000円',ポイント利用:'2,000',割引後合計:'118,000円',到着予定時刻:'15:00',交通手段:'送迎希望',支払方法:'現地払い'}),
+base('Agoda','AGD-900505','新規予約',T(-1,'07:30'),{チェックイン日:D(2),泊数:1,代表者:'SAMPLE E',大人:2,部屋数:1,プラン名:'Special Winter Stay',宿泊料金:'39,800円',支払方法:'オンライン決済',事前決済額:'39,800円'}),
+base('ゆこゆこ','YKY-900606','新規予約',T(-6,'13:00'),{チェックイン日:D(2),泊数:1,代表者:'サンプルF',電話:'000-0000-0006',大人:2,部屋数:1,プランコード:'YK-3',プラン名:'平日お得プラン',宿泊料金:'24,000円',支払方法:'現地払い'}),
+base('るるぶトラベル','RRB-900707','新規予約',T(-2,'11:20'),{チェックイン日:D(1),泊数:1,代表者:'サンプルG',電話:'000-0000-0007',大人:3,男性:1,女性:1,部屋数:1,プラン名:'春夏秋冬 会席プラン',宿泊料金:'57,000円',到着予定時刻:'17:00',支払方法:'現地払い',アレルギー:'えび、かに(1名)'}),
+base('近畿日本ツーリスト','KNT-900808','新規予約',T(-7,'15:45'),{チェックイン日:D(1),泊数:2,代表者:'サンプルH',電話:'000-0000-0008',大人:4,子供:2,幼児:1,部屋数:2,プランコード:'K-7',プラン名:'家族旅行プラン',宿泊料金:'152,000円',支払方法:'クーポン精算',到着予定時刻:'14:30',要望:'2部屋は近くを希望'}),
+base('直予約','MC-5001','新規予約',T(-9,'10:00'),{チェックイン日:D(1),泊数:1,代表者:'サンプルI',大人:2,部屋数:1,マクラID:'MC-5001',要望:'常連様'}),
+base('公式HP','HP-901010','新規予約',T(-1,'20:10'),{チェックイン日:D(3),泊数:1,代表者:'サンプルJ',電話:'000-0000-0010',大人:2,部屋数:1,プラン名:'朝食付きプラン',宿泊料金:'28,000円',支払方法:'現地払い'}),
+base('Booking.com','BKG-900303','変更',T(-1,'12:30'),{到着予定時刻:'17:30'}),
+base('ゆこゆこ','YKY-900606','取消',T(-1,'16:00'),{})];
+const at=T(0,'08:00'),S={};let r;
+const go=t=>{const p=C.parse(t,{source:/BKG|YHO|RKT|AGD/.test(t)?'メール':'FAX'});const id=C.rid(p.channel,p.otaNo);const x=C.ingest(S[id],p,'',at);if(x.r)S[id]=x.r};
+texts.slice(0,10).forEach(go);
+const id=q=>Object.keys(S).find(k=>k.includes(q));
+['JLN','BKG','YHO','KNT','MC-','YKY'].forEach(q=>{const c=C.confirm(S[id(q)],masters,'',at);if(c.r)S[id(q)]=c.r});
+const put=(q,rooms,v,t)=>{const x=S[id(q)];C.nights(x.v).forEach(d=>x.assign.nights[d]={rooms,dinner:{venue:v,time:t,table:''},breakfast:{venue:'食事処',time:'08:00',table:''}});x.assign.confirmed=true;x.assign.at=at;C.log(x,'',at,'部屋・会場を確定')};
+put('JLN',[{no:'201',pax:4}],'食事処','18:30');put('BKG',[{no:'202',pax:2}],'食事処','18:00');put('MC-',[{no:'301',pax:2}],'食事処','18:30');
+['JLN','BKG'].forEach(q=>{S[id(q)]=C.printed(S[id(q)],masters,'',at)});S[id('JLN')]=C.macraSet(S[id('JLN')],masters,'done','',at);
+texts.slice(10).forEach(go);
+Object.values(S).forEach(x=>x.demo=true);
+return{masters,res:Object.values(S),text:texts[3].replace('YHO-900404','YHO-901111').replace('サンプルD','サンプルK').replace(/大人:7\n男性:4\n女性:3/,'大人:2')};
+}
+root.Sample={make};if(typeof module!=='undefined')module.exports=root.Sample;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>/* 帳票の描画とPDF化。画面プレビューと印刷PDFは同じ描画を使う */
+(function(){
+const C=window.Core,FONT='"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif';
+function page(w,h,px){const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);const x=c.getContext('2d');x.scale(px/w,px/w);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#111';x.strokeStyle='#333';x.textBaseline='top';return{c,x}}
+function wrap(x,t,w){const o=[];for(const p of String(t).split('\n')){let l='';for(const ch of p){if(x.measureText(l+ch).width>w&&l){o.push(l);l=ch}else l+=ch}o.push(l)}return o}
+function text(x,t,X,Y,w,h,size,opt={}){ // 枠に収まるまで縮め、それでも溢れる場合は「…」で示す
+  let s=size,ls;for(;;){x.font=(opt.b?'700 ':'400 ')+s+'px '+FONT;ls=wrap(x,t,w);if(ls.length*s*1.3<=h||s<=(opt.min||2.2))break;s-=.2}
+  const max=Math.max(1,Math.floor(h/(s*1.3)));let cut=false;if(ls.length>max){ls=ls.slice(0,max);ls[max-1]=ls[max-1].slice(0,-5)+'…続きあり';cut=true}
+  const y0=opt.mid?Y+(h-ls.length*s*1.3)/2+s*.15:Y;ls.forEach((l,i)=>{x.textAlign=opt.al||'left';x.fillText(l,opt.al==='right'?X+w:opt.al==='center'?X+w/2:X,y0+i*s*1.3)});x.textAlign='left';return cut}
+function card(r,m,rev,at,px=1400){
+  const W=148,H=210,{c,x}=page(W,H,px),f=Object.fromEntries(C.cardFields(r,m)),st=C.stage(r),L=8,w=W-16;
+  text(x,'予約カード',L,8,60,9,6.5,{b:1});text(x,'ホテル石庭',L+42,10,40,6,3.6);
+  text(x,`改訂 ${String(rev).padStart(2,'0')}  ${at} 作成`,L,9,w,4,2.8,{al:'right'});text(x,`通知 ${r.noticeAt||'日時なし'}  マクラ ${C.macraState(r,m)[0]}`,L,13,w,4,2.8,{al:'right'});
+  if(st[1]!=='ok'){x.fillStyle='#111';x.fillRect(L,18,w,6);x.fillStyle='#fff';text(x,`未確定 ${st[0]} このカードの内容は確定していません`,L,18,w,6,3.4,{b:1,al:'center',mid:1});x.fillStyle='#111'}
+  let y=26;const row=(h,cells)=>{let X=L;for(const[k,frac,big]of cells){const cw=w*frac;x.lineWidth=.25;x.strokeRect(X,y,cw,h);x.fillStyle='#555';text(x,k,X+1.2,y+.9,cw-2,3,2.5);x.fillStyle='#111';text(x,f[k]??'',X+1.5,y+4.2,cw-3,h-4.8,big||4,{b:!!big,mid:1});X+=cw}y+=h};
+  row(14,[['宿泊日',.62,6],['到着予定',.38,6]]);row(14,[['代表者',.62,6],['人数・部屋数',.38]]);row(10,[['電話',.34],['住所',.66]]);row(10,[['販売経路',.3],['予約番号',.4],['マクラID',.3]]);
+  row(12,[['プラン',.6],['交通手段',.4]]);row(13,[['料理',.34,5],['食事条件',.26],['部屋タイプ',.4,5]]);row(13,[['部屋番号',.4,5.5],['希望食事時間',.6]]);row(14,[['確定夕食',.5],['確定朝食',.5]]);
+  row(13,[['元の宿泊代',.3],['宿クーポン',.3],['館内処理後の宿泊代',.4,5.5]]);row(13,[['ポイント',.26,4.6],['ポイント内訳',.44],['事前決済額',.3,4.6]]);row(9,[['支払方法',1]]);row(14,[['アレルギー',1]]);row(15,[['要望',1]]);row(H-8-y,[['担当メモ',1]]);
+  return c}
+function sheet(s,m,kind,rev,at,px=2000){
+  const W=297,H=210,per=kind==='kitchen'?13:12,pages=[],rows=s.rows,tot=s.tot,np=Math.max(1,Math.ceil(rows.length/per));
+  const g=r=>(r.v.guest||r.otaNo)+' 様',P=r=>`大${r.v.adults??'?'}`+(r.v.children?` 子${r.v.children}`:'')+(r.v.infants?` 幼${r.v.infants}`:''),alg=r=>r.v.allergy?`【アレルギー${r.ack?.ALG?'確認済':'未確認'}】${r.v.allergy}`:'';
+  const un=r=>C.stage(r)[1]!=='ok'||!r.assign.confirmed?'※未確定 ':'';
+  const cols=kind==='kitchen'?[['部屋',24,a=>a.room],['お名前',44,a=>un(a.r)+g(a.r)],['人数',30,a=>P(a.r)],['料理',34,a=>C.has(a.ml,'夕食')?a.p?.course||'要確認':'夕食なし'],['夕食',50,a=>C.has(a.ml,'夕食')?C.mealTxt(a.a.dinner):'なし'],['アレルギー(原文)・確認状況',97,a=>alg(a.r)]]
+  :[['部屋',22,a=>a.room],['お名前',40,a=>un(a.r)+g(a.r)],['経路',27,a=>C.chName(a.r.channel)],['人数',24,a=>P(a.r)],['泊',11,a=>`${C.nights(a.r.v).indexOf(s.d)+1}/${a.r.v.nights}`],['到着',17,a=>a.r.v.checkin===s.d?a.r.v.arrival||'未確認':'連泊'],['料理',24,a=>a.p?.course||(C.has(a.ml,'夕食')?'要確認':'なし')],['夕食',38,a=>C.has(a.ml,'夕食')?C.mealTxt(a.a.dinner):'なし'],['注意事項',76,a=>[alg(a.r),a.r.v.request,a.r.v.transport,a.r.v.memo].filter(Boolean).join(' / ')]];
+  const total=np+(s.bf.length?1:0);
+  for(let p=0;p<np;p++){const{c,x}=page(W,H,px);head(x,p+1,total);let y=35;const L=9;let X=L;x.fillStyle='#e6e6e2';x.fillRect(L,y,279,7);x.fillStyle='#111';cols.forEach(([k,w])=>{x.lineWidth=.25;x.strokeRect(X,y,w,7);text(x,k,X+1,y,w-2,7,3.2,{b:1,mid:1});X+=w});y+=7;
+    const h=(H-12-y)/per;rows.slice(p*per,p*per+per).forEach(a=>{X=L;cols.forEach(([k,w,f],i)=>{x.strokeRect(X,y,w,h);text(x,f(a)||'',X+1,y+.6,w-2,h-1,i<2?4.2:3.5,{b:i<2,mid:1});X+=w});y+=h});if(!rows.length)text(x,'この日の宿泊はありません',L,y+10,279,10,5,{al:'center'});pages.push(c)}
+  if(s.bf.length){const{c,x}=page(W,H,px);head(x,total,total);text(x,`朝食(${C.sd(s.d)}の朝) ${tot.breakfast}名分`,9,36,200,7,5,{b:1});let y=46;const n=Math.max(1,s.bf.length),h=Math.min(12,150/n);s.bf.forEach(r=>{const e=r.assign.nights[C.addD(s.d,-1)];[[40,C.roomTxt(r,C.addD(s.d,-1))],[60,g(r)],[40,P(r)],[60,C.mealTxt(e?.breakfast)],[79,alg(r)]].reduce((X,[w,t])=>{x.lineWidth=.25;x.strokeRect(X,y,w,h);text(x,t,X+1,y,w-2,h,4,{mid:1});return X+w},9);y+=h});pages.push(c)}
+  function head(x,p,n){text(x,`${kind==='kitchen'?'厨房用':''}予定表  ${C.jd(s.d)}`,9,8,170,9,7,{b:1});text(x,`改訂 ${String(rev).padStart(2,'0')}  ${at} 作成  ${p}/${n}ページ`,9,9,279,5,3.2,{al:'right'});
+    const t=kind==='kitchen'?`夕食 ${tot.dinner}名  朝食 ${tot.breakfast}名  料理 ${Object.entries(s.courses).map(([k,v])=>`${k}:${v}名`).join(' ')||'なし'}`:`宿泊 ${tot.groups}組 ${tot.rooms}室  大人${tot.adults} 子供${tot.children} 幼児${tot.infants}  到着${tot.inn}組 出発${tot.out}組  夕食${tot.dinner}名 朝食${tot.breakfast}名`;
+    text(x,t,9,19,279,6,4.2,{b:1});if(s.ck.length)text(x,`未確定・未反映が${s.ck.length}件あります`,9,26,279,5,3.6)}
+  return pages}
+async function pdf(canvases,wmm,hmm){
+  const enc=new TextEncoder,parts=[],off=[];let len=0;const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length},obj=(n,f)=>{off[n]=len;add(n+' 0 obj\n');f();add('\nendobj\n')};
+  const W=(wmm*72/25.4).toFixed(2),H=(hmm*72/25.4).toFixed(2),N=canvases.length;add('%PDF-1.4\n');
+  obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>add(`<</Type/Pages/Count ${N}/Kids[${canvases.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+  for(let i=0;i<N;i++){const b=new Uint8Array(await(await new Promise(r=>canvases[i].toBlob(r,'image/jpeg',.9))).arrayBuffer()),k=3+i*3,cs=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+    obj(k,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${k+2} 0 R>>>>/Contents ${k+1} 0 R>>`));obj(k+1,()=>add(`<</Length ${cs.length}>>stream\n${cs}\nendstream`));
+    obj(k+2,()=>{add(`<</Type/XObject/Subtype/Image/Width ${canvases[i].width}/Height ${canvases[i].height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`);add(b);add('\nendstream')})}
+  const x=len,n=3+N*3;add(`xref\n0 ${n}\n0000000000 65535 f \n`);for(let i=1;i<n;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');add(`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+window.Print={card,sheet,pdf};
+})();
+</script><script>/* サーバーとの通信・ログイン・利用者管理。サーバーなしで開いた場合はお試し表示になる */
+(function(){
+let me=null,names={},seq=0,docs={},subs=[],loaded=false;
+async function api(path,body,method){
+  let r;try{r=await fetch('api/'+path,body||method?{method:method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}:{cache:'no-store'})}catch{throw{code:'unavailable'}}
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw{code:o.code||{401:'login',403:'forbidden',409:'busy'}[r.status]||'unavailable',msg:o.msg,status:r.status};return o}
+const copy=o=>o&&JSON.parse(JSON.stringify(o));
+const one=p=>({id:p.split('/').pop(),exists:!!docs[p],data:()=>copy(docs[p]),metadata:{fromCache:false}});
+const many=c=>{const l=Object.keys(docs).filter(k=>docs[k]&&k.startsWith(c+'/')).map(one);return{docs:l,size:l.length,metadata:{fromCache:false}}};
+let pulling=null;
+function pull(){return pulling??=(async()=>{try{const o=await api('changes?since='+seq);seq=o.seq;names=o.names;const ch=new Set(o.docs.map(d=>d.path));o.docs.forEach(d=>docs[d.path]=d.data);const first=!loaded;loaded=true;subs.forEach(s=>{if(first||[...ch].some(s.hit))s.f()})}finally{pulling=null}})()}
+const sub=(hit,f)=>{subs.push({hit,f});if(loaded)f()};
+const db={
+  doc:p=>({get:async()=>{const d=(await api('doc',{op:'get',path:p})).data;return{exists:!!d,data:()=>d||undefined}},set:async d=>{await api('doc',{op:'set',path:p,data:d,holder});await pull()},delete:async()=>{await api('doc',{op:'delete',path:p,holder});await pull()},acquire:o=>(holder=o.holder,api('doc',{op:'acquire',path:p,holder:o.holder,ttl:o.ttlMs})),onSnapshot:f=>sub(k=>k===p,()=>f(one(p)))}),
+  collection:c=>({get:async()=>{await pull();await pull();return many(c)},onSnapshot:f=>sub(k=>k.startsWith(c+'/'),()=>f(many(c)))})};
+let holder='';
+const user={id:async()=>me.id,canEdit:async()=>me.role==='admin',can:async()=>me.role!=='viewer',profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:names[i]||''}]))};
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d};
+function login(){return new Promise(ok=>{const b=document.getElementById('main');b.innerHTML='<h1>ログイン</h1><form class="sf" id="lf" style="max-width:380px;margin-top:16px"><p><label for="lu">ログインID</label><input id="lu" autocomplete="username" required></p><p><label for="lp">パスワード</label><input id="lp" type="password" autocomplete="current-password" required></p><p id="lm" role="alert"></p><button class="b p">ログイン</button></form>';
+  document.getElementById('lf').onsubmit=async e=>{e.preventDefault();try{me=await api('login',{id:document.getElementById('lu').value,pw:document.getElementById('lp').value});ok()}catch(x){document.getElementById('lm').textContent=x.msg||'ログインできませんでした'}}})}
+const ROLE={admin:'管理者',staff:'担当者',viewer:'閲覧のみ'};
+window.Backend={
+  async start(){
+    const C=window.Core,K='sekitei',seed=()=>{const s=window.Sample.make(C.iso(new Date()),C);localStorage.setItem(K,JSON.stringify({m:{...s.masters,id:'masters',rev:1},res:Object.fromEntries(s.res.map(r=>[r.id,r])),sheets:{},held:{}}))};
+    try{if(!localStorage.getItem(K))seed()}catch{}
+    const b=document.createElement('button');b.className='b';b.style.cssText='background:none;color:inherit;margin:8px 10px;min-height:36px;padding:4px 10px';b.textContent='デモを最初に戻す';b.onclick=()=>{try{seed()}catch{}history.replaceState(null,'',location.pathname);location.reload()};document.getElementById('me').append(b);
+    return{db:null,user:null};
+    try{me=await api('me')}catch(e){if(e.status===401)await login();else if(e.status===404||e.status===501)return{db:null,user:null};else throw e}
+    const m=document.getElementById('me');m.style.cssText='padding:12px 10px;font-size:13px';m.textContent=`${me.name}(${ROLE[me.role]}) `;const a=document.createElement('button');a.className='b';a.style.cssText='background:none;color:inherit;min-height:34px;padding:3px 10px';a.textContent='ログアウト';a.onclick=async()=>{await api('logout',{}).catch(()=>{});location.reload()};m.append(a);
+    await pull();setInterval(()=>pull().catch(e=>{if(e.code==='login')location.reload()}),4000);return{db,user}},
+  async admin(main,ask,toast){
+    if(!me)return;const b=el('<div class="sf"><h2>自分のパスワード</h2><form id="pwf" class="row"><input type="password" id="pw0" placeholder="今のパスワード" aria-label="今のパスワード" autocomplete="current-password" required><input type="password" id="pw1" placeholder="新しいパスワード(12文字以上)" aria-label="新しいパスワード" autocomplete="new-password" minlength="12" required><button class="b">変更する</button></form></div>');main.append(b);
+    b.querySelector('#pwf').onsubmit=async e=>{e.preventDefault();try{await api('password',{old:b.querySelector('#pw0').value,pw:b.querySelector('#pw1').value});e.target.reset();toast('パスワードを変更しました')}catch(x){toast(x.msg||'変更できませんでした')}};
+    if(me.role!=='admin')return;const u=el('<div class="sf"><h2>利用者</h2><div class="sc"><table id="ul"></table></div><h3>利用者を追加</h3><form id="uf" class="row"><input id="u_id" placeholder="ログインID(半角)" aria-label="ログインID" pattern="[A-Za-z0-9_\\-]{2,30}" autocomplete="off" required><input id="u_n" placeholder="名前" aria-label="名前" required><select id="u_r" aria-label="権限"><option value="staff">担当者</option><option value="viewer">閲覧のみ</option><option value="admin">管理者</option></select><input id="u_p" type="password" placeholder="初期パスワード(12文字以上)" aria-label="初期パスワード" minlength="12" autocomplete="new-password" required><button class="b p">追加</button></form><p class="mut" style="margin-top:8px">担当者は予約の確認・訂正・割当・出力ができます。プラン・部屋・会場の設定と利用者の管理は管理者だけです。</p></div>');main.append(u);
+    const list=async()=>{const t=u.querySelector('#ul');t.replaceChildren();for(const x of(await api('users')).users){const r=t.insertRow();[x.id,x.name,ROLE[x.role]].forEach(v=>r.insertCell().textContent=v);const c=r.insertCell();if(x.id!==me.id){const d=document.createElement('button');d.className='b d';d.textContent='削除';d.onclick=async()=>{if(await ask(`${x.name} さんを利用者から削除しますか?`,'削除する'))try{await api('users',{id:x.id},'DELETE');list()}catch(e){toast(e.msg||'削除できませんでした')}};c.append(d)}}};
+    u.querySelector('#uf').onsubmit=async e=>{e.preventDefault();const g=i=>u.querySelector(i).value;try{await api('users',{id:g('#u_id'),name:g('#u_n'),role:g('#u_r'),pw:g('#u_p')});e.target.reset();list();toast('追加しました')}catch(x){toast(x.msg||'追加できませんでした')}};list().catch(()=>{})}
+};
+})();
+</script><script>{
+const C=window.Core,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>C.iso(new Date),now=()=>{const d=new Date;return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const EMPTY={plans:[],rooms:[],venues:[],settings:{hotelCouponChannels:['rakuten','jalan'],paper:'A5'},rev:0};
+const S={tab:'inbox',res:{},m:C.clone(EMPTY),sheets:{},held:{},sel:'',q:'',fs:'todo',fc:'',fd:'',date:C.addD(today(),1),cardDate:C.addD(today(),1),chk:new Set,prev:[],kind:'front',dirty:false,ready:false,me:'',admin:true,write:true,rec:null,msel:'',note:''};
+let db=null,user=null,names={};
+const all=()=>Object.values(S.res);const tag=([t,c])=>`<span class="t ${c}">${esc(t)}</span>`;
+const who=id=>id?(id===S.me?'自分':names[id]||'担当者'):'';
+let tt;const toast=s=>{$('#toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',4500)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---- 保存 ---- */
+const TAB=Math.random().toString(36).slice(2),LOC={res:'res',sheets:'sheets',held:'held'};
+async function lease(ref){for(let i=0;i<4;i++){const a=await ref.acquire({holder:TAB,ttlMs:3000});if(a.acquired)return;await sleep(900)}throw{code:'busy'}}
+async function put(col,id,fn,base){ // 最新を読み直してから書く。baseと版が違えば上書きしない
+  if(!db){const cur=S[col][id];if(base!=null&&(cur?.rev||0)!==base)throw{code:'conflict'};const n=fn(cur);if(n){n.rev=(cur?.rev||0)+1;S[col][id]=n}return n}
+  const ref=db.doc(LOC[col]+'/'+id);await lease(ref);const d=(await ref.get()).data(),cur=d&&d.id?C.clone(d):undefined;
+  if(base!=null&&(cur?.rev||0)!==base){if(cur)S[col][id]=cur;throw{code:'conflict'}}
+  const n=fn(cur);if(!n)return null;n.id=id;n.rev=(cur?.rev||0)+1;const w=C.clone(n);await ref.set(w);S[col][id]=w;return w}
+async function del(col,id){if(db)await db.doc(LOC[col]+'/'+id).delete();delete S[col][id]}
+async function saveM(m){const w=C.clone(m);w.id='masters';if(db){const ref=db.doc('cfg/masters');await lease(ref);const d=(await ref.get()).data();if((d?.rev||0)!==(m.rev||0))throw{code:'conflict'};w.rev=(m.rev||0)+1;await ref.set(w)}else w.rev=(m.rev||0)+1;S.m=w}
+const keep=()=>{if(db)return;try{localStorage.setItem('sekitei',JSON.stringify({m:S.m,res:S.res,sheets:S.sheets,held:S.held}))}catch(e){console.warn(e);S.note='このブラウザに保存できません。内容は閉じると消えます。'}};
+const fail=e=>{console.error(e);const t={conflict:'他の担当者が先に更新しています。最新の内容を確認してから、もう一度操作してください',login:'ログインの期限が切れました。画面を開き直してください',forbidden:'この操作をする権限がありません',busy:'他の担当者が保存中です。少し待ってからもう一度押してください',invalid_argument:'この操作をする権限がないか、保存できない内容です',declined:'保存を取りやめました',quota_exceeded:'保存容量の上限に達しています',rate_limited:'操作が続いています。少し待ってください',resource_exhausted:'操作が続いています。少し待ってください',unavailable:'保存先に接続できません',not_granted:'この機能の利用が許可されていません'}[e?.code]||e?.msg||'処理できませんでした';toast(t);if(e?.code==='conflict'){S.dirty=false;render()}};
+async function run(f){if(S.busy)return;S.busy=true;try{await f();keep();render()}catch(e){keep();fail(e)}finally{S.busy=false}}
+const upd=(id,fn,msg)=>run(async()=>{await put('res',id,fn,S.openRev?.[id]??S.res[id].rev);S.dirty=false;S.openRev=null;if(msg)toast(msg)});
+/* ---- 画面 ---- */
+const TABS=[['inbox','予約確認'],['import','取込'],['cards','予約カード'],['ledger','仮台帳'],['sheet','予定表'],['macra','マクラ反映'],['master','設定']];
+function counts(){const a=all().filter(r=>r.status==='active');return{inbox:a.filter(r=>C.stage(r)[1]!=='ok').length,import:Object.keys(S.held).length,cards:a.filter(r=>C.stage(r)[1]==='ok'&&C.cardState(r,S.m)[1]!=='ok').length,ledger:a.filter(r=>!r.assign.confirmed&&r.v.checkin>=today()).length,macra:a.filter(r=>C.stage(r)[1]==='ok'&&r.assign.confirmed&&C.macraState(r,S.m)[1]!=='ok').length}}
+function render(){
+  if(!S.ready)return;const c=counts();$('#nav').innerHTML=TABS.map(([k,t])=>`<a href="#${k}" ${S.tab===k?'aria-current="page"':''}>${t}${c[k]?`<i>${c[k]}</i>`:''}</a>`).join('');
+  const y=scrollY;$('#main').innerHTML=(S.note?`<div class="n">${esc(S.note)}</div>`:'')+(!S.write?'<div class="n">閲覧のみの権限です。保存はできません。</div>':'')+(!all().length&&!S.m.plans.length&&S.tab!=='import'&&S.tab!=='master'?start():V[S.tab]());
+  after[S.tab]?.();scrollTo(0,y);loadNames();
+}
+const head=(t,x='')=>`<div class="hd"><h1>${t}</h1><div class="row">${x}</div></div>`;
+const start=()=>head('はじめに')+`<div class="sf"><p>まだ予約がありません。説明用データで動きを確かめるか、プラン・部屋の登録から始めます。</p><div class="row"><button class="b p" data-a="demo">説明用データで試す</button><a class="b" href="#master" style="text-decoration:none;color:inherit">空の状態で設定を始める</a></div></div>`;
+const opt=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+const demo=()=>all().some(r=>r.demo)?'<p class="mut">説明用データを表示中です。実在の予約・プラン・部屋ではありません。</p>':'';
+const V={};const after={};
+V.inbox=()=>{
+  const l=all().filter(r=>{const s=C.stage(r);return(!S.fd||C.nights(r.v).includes(S.fd))&&(!S.fc||r.channel===S.fc)&&(S.fs==='all'||S.fs==='todo'&&r.status==='active'&&s[1]!=='ok'||S.fs==='ok'&&s[1]==='ok'||S.fs==='off'&&s[1]==='off')&&(!S.q||C.nf([r.v.guest,r.otaNo,r.macraId,r.v.phone].join(' ')).toLowerCase().includes(C.nf(S.q).toLowerCase()))}).sort((a,b)=>(a.v.checkin||'').localeCompare(b.v.checkin||'')||a.id.localeCompare(b.id));
+  if(S.sel&&!S.res[S.sel])S.sel='';if(!S.sel&&l[0]&&innerWidth>980)S.sel=l[0].id;
+  return head('予約確認',`<select id="fs" aria-label="状態">${opt([['todo','確認が必要'],['ok','確認完了'],['all','すべて'],['off','取消済']],S.fs)}</select><input type="date" id="fd" aria-label="宿泊日" value="${esc(S.fd)}"><select id="fc" aria-label="経路">${opt([['','すべての経路'],...C.CH.map(c=>[c.id,c.name])],S.fc)}</select><input type="search" id="q" aria-label="検索" placeholder="氏名・予約番号" value="${esc(S.q)}">`)+demo()+
+  `<div class="two ${S.sel?'sel':''}"><div class="l"><div class="lst">${l.map(r=>`<button class="it" data-a="open" data-id="${esc(r.id)}" ${r.id===S.sel?'aria-current="true"':''}><b>${esc(r.v.guest||'氏名未確認')} 様</b>${tag(C.stage(r))}<span class="mut">${C.sd(r.v.checkin)} ${esc(r.v.nights??'?')}泊 大人${esc(r.v.adults??'?')} ${esc(C.chName(r.channel))}<br>${esc(reason(r))}</span></button>`).join('')||'<p style="padding:16px;margin:0">条件に合う予約はありません。</p>'}</div></div><div class="d">${S.sel?detail(S.res[S.sel]):'<div class="sf">左の一覧から予約を選んでください。</div>'}</div></div>`};
+function reason(r){if(r.pending)return r.pending.kind==='cancel'?'取消通知が届いています':r.pending.diffs.map(d=>C.FM[d.k].label).join('、')+'の変更';const i=C.issues(r,S.m).filter(x=>!x.ack);return i[0]?i[0].msg:r.review==='done'?'カード出力可能':'内容を見比べて確認'}
+const show=(k,v)=>C.blank(v)?'空欄':C.FM[k].type==='num'&&C.FM[k].sec==='料金'?C.yen(v):v;
+function detail(r){
+  if(!S.dirty)S.openRev={[r.id]:r.rev};const m=S.m,q=C.rate(r,m),p=C.plan(r,m),is=C.issues(r,m),pd=r.pending,off=r.status==='cancelled',nt=r.notices[r.notices.length-1]||{};
+  const secs=[...new Set(C.F.map(f=>f.sec))];
+  return`<div class="sf"><button class="b bk" data-a="back">一覧に戻る</button><div class="hd" style="margin:6px 0 0"><h2 style="font-size:22px;margin:0">${esc(r.v.guest||'氏名未確認')} 様</h2><span>${esc(C.chName(r.channel))} ${esc(r.otaNo)}</span></div>
+  <div class="st"><span>予約 ${tag(off?['取消済','off']:['有効','ok'])}</span><span>内容 ${tag(C.stage(r))}</span><span>割当 ${tag(C.aState(r))}</span><span>マクラ ${tag(C.macraState(r,m))}</span><span>カード ${tag(C.cardState(r,m))}</span></div>
+  ${pd?`<div class="n" id="pend"><b>${pd.kind==='cancel'?'取消通知が届いています':pd.kind==='conflict'?'内容の違う通知が届いています':'変更通知が届いています'}</b>(通知 ${esc(pd.noticeAt||'日時なし')})${pd.order?`<br>${esc(pd.order)}`:''}
+   ${pd.diffs.length?`<div class="sc"><table><tr><th>反映</th><th>項目</th><th>変更前</th><th>変更後</th></tr>${pd.diffs.map(d=>`<tr><td><input type="checkbox" class="pk" value="${d.k}" aria-label="${esc(C.FM[d.k].label)}を反映" ${d.manual||pd.kind==='conflict'?'':'checked'}></td><td>${esc(C.FM[d.k].label)}${d.manual?'<br><span class="mut">担当者の訂正あり</span>':''}</td><td>${esc(show(d.k,d.from))}</td><td><b>${esc(show(d.k,d.to))}</b></td></tr>`).join('')}</table></div>`:''}
+   <div class="row" style="margin-top:8px"><button class="b p" data-a="apply">${pd.kind==='cancel'?'取消を確定する':'選んだ変更を確定'}</button><button class="b" data-a="reject">反映しない</button></div></div>`:''}
+  ${is.map(i=>i.level==='stop'?`<div class="n r">${esc(i.msg)}${i.code==='PLAN'?` <button class="b" data-a="addplan">このプランを登録</button>`:''}</div>`:`<div class="n ${i.ack?'g':''}"><label><input type="checkbox" data-a="ack" data-k="${esc(i.code)}" ${i.ack?'checked':''}>${esc(i.msg)}</label></div>`).join('')}
+  ${!off?`<div class="row"><button class="b p" data-a="confirm" ${pd||r.review==='done'||is.some(i=>i.level==='stop'||!i.ack)?'disabled':''}>${r.review==='done'&&!pd?'確認完了':'確認完了にする'}</button><button class="b" data-a="hold">${r.review==='hold'?'保留を解除':'保留'}</button><button class="b" data-a="goassign">部屋・会場を割り当てる</button><button class="b" data-a="cardone" ${r.review!=='done'||pd?'disabled':''}>予約カード</button></div>`:''}</div>
+  <div class="cmp"><div><div class="sf"><h2>料金</h2><div class="calc"><span>元の宿泊代</span><span>${C.yen(q.base)}</span><span>宿クーポン(ホテル負担)</span><span>−${C.yen(q.hc)}</span><span>館内処理後の宿泊代</span><b>${q.net==null?'未確認':q.issues.length?'要確認':C.yen(q.net)}</b><span>ポイント欄</span><span>${C.yen(q.point)}</span><span class="mut">内訳 ポイント ${C.yen(q.points)}、旅行会社クーポン ${C.yen(q.agency)}</span><span></span><span>事前決済額</span><span>${q.prepaid==null?'なし・未確認':C.yen(q.prepaid)}</span></div><h3>プラン変換</h3>${p?`${esc(p.inName)}<br>料理 ${esc(p.course)}、${esc(p.roomType)}、${esc(p.meals)}`:'<span class="mut">対応表に登録なし</span>'}</div>
+  <div class="sf"><h2>原文</h2><p class="mut">${esc(nt.source||'')} 受信 ${esc(nt.at||'')}</p><pre>${esc(nt.raw||'')}</pre>${r.notices.length>1?`<details><summary>以前の通知 ${r.notices.length-1}件</summary>${r.notices.slice(0,-1).reverse().map(x=>`<p class="mut">${esc(x.source)} 通知 ${esc(x.noticeAt)}${x.result==='stale'?'(古い通知・反映なし)':''}</p><pre>${esc(x.raw)}</pre>`).join('<br>')}</details>`:''}</div></div>
+  <div class="sf"><h2>予約項目</h2><form id="ef" data-form>${secs.map(s=>`<h3>${s}</h3><div class="fg">${C.F.filter(f=>f.sec===s).map(f=>fld(f,r)).join('')}</div>`).join('')}<h3>訂正理由</h3><input id="why" name="_why" placeholder="例:お客様に電話で確認"><div class="row" style="margin-top:12px"><button class="b p" type="button" data-a="save">訂正を保存</button><button class="b" type="button" data-a="undo">入力を戻す</button></div></form>
+  <details style="margin-top:14px"><summary>履歴 ${r.history.length}件</summary>${[...r.history].reverse().map(h=>`<p>${esc(h.at)} <b>${esc(h.act)}</b> ${esc(who(h.by))}<br><span class="mut">${esc(h.detail)}</span></p>`).join('')}</details></div></div>`}
+function fld(f,r){const v=r.v[f.k],id='f_'+f.k,t={num:'text',date:'date',time:'time',text:'text'}[f.type];return`<label class="${f.type==='area'?'w':''}" for="${id}">${f.label}${r.over[f.k]?' <em>訂正済</em>':''}${f.type==='area'?`<textarea id="${id}" name="${f.k}">${esc(v)}</textarea>`:`<input id="${id}" name="${f.k}" type="${t}" ${f.type==='num'?'inputmode="numeric"':''} value="${esc(v)}" placeholder="未確認">`}</label>`}
+/* 取込 */
+V.import=()=>head('取込')+`<div class="sf"><h2>通知を読み込む</h2><p>メール本文の貼り付け、または CSV・テキストを選びます。複数件は「=====」だけの行で区切ります。</p><textarea id="raw" data-form style="min-height:170px" aria-label="通知本文" placeholder="通知種別:新規予約&#10;販売経路:楽天トラベル&#10;予約番号:…">${esc(S.rawText||'')}</textarea><div class="row" style="margin-top:10px"><button class="b p" data-a="parse">内容を読み取る</button><label class="b">ファイルを選ぶ<input id="file" type="file" multiple accept=".txt,.csv" style="position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0"></label><button class="b" data-a="sampletext">記入例を入れる</button></div><p class="mut" style="margin-top:8px">デモではPDFの読み込みは使えません。</p></div>
+ ${S.prev.length?`<div class="sf"><h2>読み取り結果 ${S.prev.length}件</h2>${S.prev.map((n,i)=>{const pb=C.noticeProblem(n);return`<div style="border-bottom:1px solid var(--ln);padding:12px 0"><div class="fg"><label>販売経路<select data-pv="${i}" data-k="channel">${opt([['','選んでください'],...C.CH.map(c=>[c.id,c.name])],n.channel)}</select></label><label>予約番号<input data-pv="${i}" data-k="otaNo" value="${esc(n.otaNo)}"></label><label>種別<select data-pv="${i}" data-k="type">${opt([['','選んでください'],['new','新規'],['change','変更'],['cancel','取消']],n.type)}</select></label><label>通知日時<input type="datetime-local" data-pv="${i}" data-k="noticeAt" value="${esc((n.noticeAt||'').replace(' ','T'))}"></label></div><p style="margin:8px 0">${Object.entries(n.f).map(([k,v])=>`<span class="mut">${esc(C.FM[k].label)}</span> ${esc(show(k,v))}`).join('、')||'項目を読み取れませんでした'}</p>${[pb,...n.bad].filter(Boolean).map(b=>`<div class="n">${esc(b)}</div>`).join('')}<div class="row"><button class="b" data-a="drop" data-i="${i}">この件を除く</button></div></div>`}).join('')}<div class="row" style="margin-top:12px"><button class="b p" data-a="commit">${S.prev.length}件を取り込む</button></div></div>`:''}
+ ${S.last?.length?`<div class="sf"><h2>取込結果</h2>${S.last.map(x=>`<p>${x.id&&S.res[x.id]?`<button class="b" data-a="open" data-id="${esc(x.id)}">${esc(x.g)}</button>`:esc(x.g)} ${esc(x.msg)}</p>`).join('')}</div>`:''}
+ <div class="sf"><h2>保留中の通知</h2>${Object.values(S.held).map(h=>`<div class="n">${esc(h.msg)}(${esc(h.at)})<details><summary>原文</summary><pre>${esc(h.n.raw)}</pre></details><div class="row"><button class="b" data-a="reheld" data-id="${esc(h.id)}">補正して取り込む</button><button class="b d" data-a="delheld" data-id="${esc(h.id)}">対応済みにする</button></div></div>`).join('')||'<p class="mut">予約に結び付けられない通知はありません。</p>'}</div>
+ <div class="sf"><h2>直予約・旅行会社の予約</h2><p>マクラで受け付けた予約も登録すると、部屋と会場の重複を確認できます。</p><button class="b" data-a="direct">直予約を登録</button></div>`;
+/* カード */
+V.cards=()=>{const l=all().filter(r=>r.status==='active'&&r.v.checkin===S.cardDate).sort((a,b)=>a.id.localeCompare(b.id)),ok=l.filter(r=>C.stage(r)[1]==='ok'),sel=ok.filter(r=>S.chk.has(r.id));
+ return head('予約カード',`<input type="date" id="cd" aria-label="宿泊日" value="${esc(S.cardDate)}"><button class="b p" data-a="pdfcards" ${sel.length?'':'disabled'}>${sel.length}件をPDFにする</button>`)+`<div class="two sel"><div class="l" style="display:block"><div class="sf">${l.length?`<div class="row" style="margin-bottom:8px"><button class="b" data-a="chkall">すべて選ぶ</button><button class="b" data-a="chknew">未出力・再出力だけ選ぶ</button></div>`:'<p>この日に到着する予約はありません。</p>'}${l.map(r=>{const can=ok.includes(r),df=C.cardDiff(r,S.m);return`<div style="border-top:1px solid var(--ln);padding:10px 0"><label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-a="chk" data-id="${esc(r.id)}" ${S.chk.has(r.id)&&can?'checked':''} ${can?'':'disabled'}><span><b>${esc(r.v.guest||'氏名未確認')} 様</b> ${esc(C.chName(r.channel))}<br>${tag(can?C.cardState(r,S.m):C.stage(r))}</span></label>${df.length?`<p class="mut" style="margin:6px 0 0 28px">変更 ${df.map(d=>`${esc(d.k)}:${esc(d.from)}→${esc(d.to)}`).join('、')}</p>`:''}</div>`}).join('')}</div></div><div class="d"><div class="sf" id="cv">${sel.length?'':'<p class="mut">左で予約を選ぶと、印刷内容を表示します。確認完了の予約だけ出力できます。</p>'}</div></div></div>`};
+after.cards=()=>{const b=$('#cv');all().filter(r=>S.chk.has(r.id)&&r.v.checkin===S.cardDate&&C.stage(r)[1]==='ok').slice(0,20).forEach(r=>b.append(window.Print.card(r,S.m,(r.card?.rev||0)+(C.cardState(r,S.m)[1]==='ok'?0:1),now(),1000)))};
+/* 仮台帳 */
+V.ledger=()=>{const ds=Array.from({length:7},(_,i)=>C.addD(S.date,i)),l=all().filter(r=>r.status==='active'&&C.nights(r.v).includes(S.date));
+ const cell=(no,off,d)=>{const r=all().find(r=>r.status==='active'&&C.nights(r.v).includes(d)&&(r.assign.nights[d]?.rooms||[]).some(x=>x.no===no));return r?`<td class="f ${r.assign.confirmed?'':'u'}"><button class="b" style="border:0;background:none;padding:0" data-a="assign" data-id="${esc(r.id)}">${esc(r.v.guest||r.otaNo)}</button></td>`:C.nf(off).includes(d)?'<td class="x">使用不可</td>':'<td></td>'};
+ return head('仮台帳',dateNav())+`<div class="sf"><h2>${C.jd(S.date)} 宿泊 ${l.length}組</h2>${l.length?`<div class="sc"><table><tr><th>お客様</th><th>人数</th><th>料理</th><th>部屋</th><th>夕食</th><th>状態</th><th>マクラ</th><th></th></tr>${l.map(r=>{const a=r.assign.nights[S.date],h=C.venueHint(r,all(),S.m);return`<tr><td><b>${esc(r.v.guest||'氏名未確認')} 様</b><br><span class="mut">${esc(C.chName(r.channel))} ${C.nights(r.v).indexOf(S.date)+1}/${r.v.nights}泊</span></td><td>大${esc(r.v.adults??'?')}${r.v.children?' 子'+r.v.children:''}<br><span class="mut">${esc(r.v.rooms??'?')}室</span></td><td>${esc(C.plan(r,S.m)?.course||'要確認')}</td><td>${esc(C.roomTxt(r,S.date))}</td><td>${a?.dinner?.venue?esc(C.mealTxt(a.dinner)):C.has(C.meals(r,S.m),'夕食')?`<span class="mut">ルールでは${h.kind}</span>`:'なし'}</td><td>${tag(C.aState(r))}</td><td>${tag(C.macraState(r,S.m))}</td><td><button class="b" data-a="assign" data-id="${esc(r.id)}">割当</button></td></tr>`}).join('')}</table></div>`:'<p class="mut">この日の宿泊はありません。</p>'}</div>
+ <div class="sf"><h2>部屋の使用状況(7日間)</h2>${S.m.rooms.length?`<div class="sc"><table class="bd"><tr><th>部屋</th>${ds.map(d=>`<th>${C.sd(d)}</th>`).join('')}</tr>${S.m.rooms.map(q=>`<tr><th>${esc(q.no)}<br><span class="mut">${esc(q.type)} ${esc(q.cap)}名</span></th>${ds.map(d=>cell(q.no,q.off,d)).join('')}</tr>`).join('')}</table></div><p class="mut" style="margin-top:8px">青緑は確定、薄茶は未確定の割当です。</p>`:'<p>設定で部屋を登録してください。</p>'}</div>`};
+const dateNav=()=>`<button class="b" data-a="dm" data-n="-1">前日</button><input type="date" id="dt" aria-label="日付" value="${esc(S.date)}"><button class="b" data-a="dm" data-n="1">翌日</button>`;
+function assignDlg(id){const r=S.res[id],ns=C.nights(r.v),m=S.m,ml=C.meals(r,m),h=C.venueHint(r,all(),m),tot=C.pax(r.v)+(r.v.infants||0),n=Math.max(1,r.v.rooms||1);S.as={id,rev:r.rev};
+ if(!ns.length){toast('宿泊日と泊数を先に確定してください');return}
+ const slots=v=>String(v||'').split(',').map(s=>C.time(s)).filter(Boolean),times=[...new Set(m.venues.flatMap(v=>slots(v.slots)))].sort();
+ const meal=(d,k,l)=>{const a=r.assign.nights[d]?.[k]||{};return C.has(ml,l)?`<label>${l}会場<select data-d="${d}" data-k="${k}.venue">${opt([['','未設定'],...m.venues.map(v=>[v.name,`${v.name}(${v.cap}名)`])],a.venue||'')}</select></label><label>${l}時間<select data-d="${d}" data-k="${k}.time">${opt([['','未設定'],...times.map(t=>[t,t])],a.time||'')}</select></label><label>${l}卓・席<input data-d="${d}" data-k="${k}.table" value="${esc(a.table||'')}"></label>`:''};
+ $('#dlg').innerHTML=`<div class="hd"><h2 style="font-size:20px;margin:0">${esc(r.v.guest||r.otaNo)} 様の割当</h2><button class="b" data-a="close">閉じる</button></div><p>${C.jd(r.v.checkin)} ${esc(r.v.nights)}泊 大人${esc(r.v.adults??0)} 子供${esc(r.v.children||0)} 幼児${esc(r.v.infants||0)} ${esc(r.v.rooms)}室<br>部屋タイプ ${esc(C.plan(r,m)?.roomType||'要確認')}、食事 ${esc(ml)}、希望時間 ${esc(r.v.mealWish||'未確認')}<br>会場の基本ルール:${h.n}名のため<b>${h.kind}</b></p>${r.assign.recheck?`<div class="n">${esc(r.assign.recheck)}</div>`:''}
+ ${ns.map((d,i)=>{const a=r.assign.nights[d]||{};return`<h3>${C.sd(d)}の宿泊</h3><div class="fg">${Array.from({length:n},(_,j)=>{const x=a.rooms?.[j]||{};return`<label>部屋${n>1?j+1:''}<select data-d="${d}" data-k="r${j}.no">${opt([['','未割当'],...m.rooms.map(q=>[q.no,`${q.no} ${q.type} ${q.cap}名`])],x.no||'')}</select></label><label>人数<input type="number" min="0" data-d="${d}" data-k="r${j}.pax" value="${esc(x.pax??(n===1?tot:''))}"></label>`}).join('')}${meal(d,'dinner','夕食')}${meal(d,'breakfast','翌朝食').replace(/翌朝食/g,'朝食')}</div>${i===0&&ns.length>1?'<button class="b" style="margin-top:8px" data-a="copyn">1泊目を全泊にコピー</button>':''}`}).join('')}
+ <div id="asmsg" style="margin-top:12px"></div><div class="row" style="margin-top:10px"><button class="b p" data-a="asok">この内容で確定</button><button class="b" data-a="astmp">途中保存</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+function readAs(){const o={};$$('#dlg [data-d]').forEach(e=>{const[a,b]=e.dataset.k.split('.'),n=o[e.dataset.d]??={rooms:[]};if(/^r\d/.test(a)){(n.rooms[+a.slice(1)]??={})[b]=b==='pax'?+e.value||0:e.value}else(n[a]??={})[b]=e.value});return o}
+async function saveAs(ok){const a=readAs(),id=S.as.id;
+ if(ok&&db){await lease(db.doc('locks/assign'));const s=await db.collection('res').get();s.docs.forEach(d=>{const x=d.data();if(x?.id)S.res[x.id]=x})}
+ const r=S.res[id];if(r.status==='cancelled')throw{msg:'この予約は取消済みです'};if(r.rev!==S.as.rev)throw{code:'conflict'};
+ if(ok){if(C.stage(r)[1]!=='ok')throw{msg:'先に予約確認で「確認完了」にしてください。途中保存はできます'};const c=C.checkAssign(r,a,all(),S.m);if(c.err.length||c.warn.length&&S.asWarn!==JSON.stringify(a)){$('#asmsg').innerHTML=[...new Set(c.err)].map(e=>`<div class="n r">${esc(e)}</div>`).join('')+c.warn.map(e=>`<div class="n">${esc(e)}</div>`).join('')+(c.err.length?'':'<p>問題なければ、もう一度「この内容で確定」を押してください。</p>');S.asWarn=c.err.length?'':JSON.stringify(a);return}}
+ await put('res',id,x=>{x=C.clone(x);x.assign={nights:a,confirmed:ok,by:S.me,at:now(),...(ok||!x.assign.recheck?{}:{recheck:x.assign.recheck})};C.log(x,S.me,now(),ok?'部屋・会場を確定':'割当を途中保存',Object.entries(a).map(([d,n])=>C.sd(d)+' '+n.rooms.map(q=>q.no).join('・')).join(' / '));return x},S.as.rev);
+ $('#dlg').close();toast(ok?'割当を確定しました。マクラは未反映です':'途中保存しました')}
+/* 予定表 */
+V.sheet=()=>{const s=C.sheet(S.date,all(),S.m),old=S.sheets[S.date],df=C.sheetDiff(old?.snap,s,S.m),t=s.tot;
+ return head('予定表',dateNav())+`<div class="sf"><h2>${C.jd(S.date)}</h2><div class="sum">${[[t.groups,'組'],[t.rooms,'室'],[t.adults,'大人'],[t.children,'子供'],[t.infants,'幼児'],[t.dinner,'夕食'],[t.breakfast,'朝食']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div><p class="mut" style="margin-top:6px">夕食はこの日の夜、朝食はこの日の朝の人数です。幼児は食事数に含めていません。料理 ${Object.entries(s.courses).map(([k,v])=>`${esc(k)} ${v}名`).join('、')||'なし'}</p>
+ ${old?`<p>前回の出力 改訂${old.rnum} ${esc(old.at)} ${df.length?tag(['再出力が必要','chg']):tag(['最新','ok'])}</p>${df.map(d=>`<div class="n">${esc(d.g)} 様:${esc(d.t)}</div>`).join('')}`:'<p class="mut">この日の予定表はまだ出力していません。</p>'}
+ <div class="row"><select id="kind" aria-label="種類" style="width:auto">${opt([['front','フロント用'],['kitchen','厨房用(電話・住所・料金なし)']],S.kind)}</select><button class="b p" data-a="pdfsheet">改訂${(old?.rnum||0)+1}としてPDFにする</button></div></div>
+ ${s.ck.length?`<div class="sf"><h2>出力前の確認 ${s.ck.length}件</h2>${s.ck.map(c=>`<p style="margin:0"><button class="b" style="border:0;background:none;padding:4px 0;white-space:normal;text-align:left;color:var(--pri)" data-a="open" data-id="${esc(c.id)}">${esc(c.msg)}</button></p>`).join('')}</div>`:''}<div class="sf" id="sv"></div>`};
+after.sheet=()=>{window.Print.sheet(C.sheet(S.date,all(),S.m),S.m,S.kind,(S.sheets[S.date]?.rnum||0)+1,now(),1500).forEach(c=>$('#sv').append(c))};
+/* マクラ */
+V.macra=()=>{const l=all().filter(r=>r.status==='active'&&C.stage(r)[1]==='ok'&&r.assign.confirmed).sort((a,b)=>(a.v.checkin||'').localeCompare(b.v.checkin||''));if(!l.some(r=>r.id===S.msel))S.msel=(l.find(r=>C.macraState(r,S.m)[1]!=='ok')||l[0])?.id||'';const r=S.res[S.msel];
+ return head('マクラ反映',`<button class="b" data-a="mcsv" ${l.length?'':'disabled'}>一覧をCSVで保存</button>`)+`<p>自動入力の方式はメーカー確認待ちです。今は確定値をここからマクラへ写し、入力結果を記録します。</p><div class="two sel"><div class="l" style="display:block"><div class="lst">${l.map(x=>`<button class="it" data-a="msel" data-id="${esc(x.id)}" ${x.id===S.msel?'aria-current="true"':''}><b>${esc(x.v.guest)} 様</b>${tag(C.macraState(x,S.m))}<span class="mut">${C.sd(x.v.checkin)} マクラID ${esc(x.macraId||'未登録')}</span></button>`).join('')||'<p style="padding:16px;margin:0">内容と割当が確定した予約がここに並びます。</p>'}</div></div><div class="d">${r?`<div class="sf"><h2>${esc(r.v.guest)} 様</h2><div class="row"><label class="mut" for="mid">マクラID</label><input id="mid" data-form value="${esc(r.macraId)}" style="max-width:220px"><button class="b" data-a="savemid">IDを保存</button></div>${r.macraId?'':'<div class="n" style="margin-top:8px">マクラの既存予約とIDを照合してください。新規登録はしないでください。</div>'}<table style="margin-top:10px">${C.macraItems(r,S.m).map(([k,v],i)=>`<tr><th>${esc(k)}</th><td style="white-space:pre-wrap">${esc(v)}</td><td class="r"><button class="b" data-a="copy" data-i="${i}">コピー</button></td></tr>`).join('')}</table><div class="row" style="margin-top:14px"><button class="b" data-a="ms" data-s="checking" ${r.macraId?'':'disabled'}>入力した(確認待ち)</button><button class="b p" data-a="ms" data-s="done" ${r.macraId&&r.macra?.st==='checking'?'':'disabled'}>マクラ画面で反映を確認した</button><button class="b d" data-a="ms" data-s="fail">失敗・結果不明</button></div><p class="mut" style="margin-top:8px">結果が分からないときは、入れ直す前にマクラ画面の値を確認してください。</p></div>`:''}</div></div>
+ <div class="sf"><h2>日次照合</h2><p>マクラの予約一覧CSVを読み込むと、件数・ID・人数の違いを確認できます。見出しは「予約番号」「マクラID」「チェックイン日」「泊数」「大人」「子供」などに対応します。予約は変更しません。</p><label class="b">CSVを選ぶ<input id="rec" type="file" accept=".csv,.txt" style="position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0"></label>${S.rec?`<p style="margin-top:12px">${S.rec.total}件中 ${S.rec.matched}件が一致する予約を持ち、確認事項は${S.rec.list.length}件です。</p>${S.rec.list.map(x=>`<div class="n"><b>${esc(x.t)}</b> ${esc(x.g)}:${esc(x.msg)}</div>`).join('')}`:''}</div>`};
+/* 設定 */
+const MC={plans:[['channel','経路',110],['code','コード',90],['name','OTAプラン名',190],['inName','館内プラン',140],['course','料理',100],['roomType','部屋タイプ',110],['meals','食事',100],['from','適用開始',140,'date'],['to','適用終了',140,'date']],rooms:[['no','部屋番号',100],['type','部屋タイプ',120],['cap','定員',80,'number'],['off','使用不可日(例 2027-01-08, 2027-01-09)',260]],venues:[['name','会場名',150],['kind','種別',120],['cap','時間枠の定員',100,'number'],['slots','時間枠(カンマ区切り)',280]]};
+const mInput=(t,i,[k,,w,ty],x)=>{const a=`data-form data-mt="${t}" data-i="${i}" data-k="${k}" aria-label="${k}" style="min-width:${w}px"`;return k==='channel'?`<select ${a}>${opt([['*','全経路'],...C.CH.map(c=>[c.id,c.name])],x[k])}</select>`:k==='meals'?`<select ${a}>${opt(['夕朝食','夕食','朝食','なし'].map(v=>[v,v]),x[k])}</select>`:k==='kind'?`<select ${a}>${opt(['食事処','小宴会場'].map(v=>[v,v]),x[k])}</select>`:`<input ${a} type="${ty||'text'}" value="${esc(x[k])}">`};
+V.master=()=>{S.dm??=C.clone(S.m);const m=S.dm;return head('設定',`<button class="b p" data-a="savem" ${S.admin?'':'disabled'}>設定を保存</button>`)+[['plans','プラン対応表'],['rooms','部屋'],['venues','食事会場']].map(([t,l])=>`<div class="sf"><h2>${l}</h2><div class="sc"><table><tr>${MC[t].map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${m[t].map((x,i)=>`<tr>${MC[t].map(c=>`<td>${mInput(t,i,c,x)}</td>`).join('')}<td><button class="b d" data-a="mdel" data-t="${t}" data-i="${i}">削除</button></td></tr>`).join('')}</table></div><button class="b" style="margin-top:10px" data-a="madd" data-t="${t}">行を追加</button></div>`).join('')+
+ `<div class="sf"><h2>料金・帳票</h2><p>宿クーポンをホテル負担として宿泊代から引く経路</p><div class="row">${C.CH.filter(c=>c.id!=='macra').map(c=>`<label class="row"><input type="checkbox" data-hc="${c.id}" ${m.settings.hotelCouponChannels.includes(c.id)?'checked':''}>${c.name}</label>`).join('')}</div><h3>予約カードの用紙</h3><select id="paper" style="width:auto">${opt([['A5','A5縦'],['A4','A4縦']],m.settings.paper)}</select></div>
+ <div class="sf"><h2>バックアップ</h2><div class="row"><button class="b" data-a="backup">全データを保存</button><label class="b">復元するファイルを選ぶ<input id="restore" type="file" accept=".json" style="position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0"></label>${all().some(r=>r.demo)?'<button class="b d" data-a="deldemo">説明用データの予約を消す</button>':''}</div><p class="mut" style="margin-top:8px">バックアップには個人情報が含まれます。利用者のパスワードは含みません。</p></div>`};
+after.master=()=>window.Backend.admin($('#main'),ask,toast);
+function ask(t,yes){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<p>${esc(t)}</p><div class="row"><button class="b p" id="y">${esc(yes)}</button><button class="b" id="n">やめる</button></div>`;d.showModal();let v=false;$('#y').onclick=()=>{v=true;d.close()};$('#n').onclick=()=>d.close();d.addEventListener('close',()=>res(v),{once:true})})}
+async function save(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click()}
+/* ---- ファイル読取 ---- */
+async function decode(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('shift_jis').decode(b)}}
+let pj;const loadPdf=()=>pj??=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;ok(window.pdfjsLib)};s.onerror=()=>{pj=null;ng({msg:'PDFを開けませんでした'})};document.head.append(s)});
+async function readPdf(f){const L=await loadPdf(),d=await L.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let text='';
+ for(let i=1;i<=Math.min(d.numPages,20);i++){const p=await d.getPage(i),c=await p.getTextContent();let y=null;for(const t of c.items){if(y!=null&&Math.abs(t.transform[5]-y)>3)text+='\n';y=t.transform[5];text+=t.str}text+='\n\n';}return text}
+async function files(fl){for(const f of fl){toast(f.name+' を読み取っています…');if(/\.csv$/i.test(f.name))S.prev.push(...C.csvNotices(await decode(f),'CSV'));else if(/\.pdf$/i.test(f.name)){const text=await readPdf(f);const ns=C.splitNotices(text).map(t=>C.parse(t,{source:'FAX PDF'}));if(text.trim().length<20)throw{msg:f.name+' は画像だけのPDFです。内容を本文欄に入力してください'};S.prev.push(...ns)}else S.prev.push(...C.splitNotices(await decode(f)).map(t=>C.parse(t,{source:'ファイル'})))}toast('読み取りました。内容を確認してください')}
+async function commit(){S.last=[];while(S.prev.length){const n=S.prev[0];n.hash=C.nhash(n);n.multi=n.multi&&!n.fixed;const id=n.channel&&n.otaNo?C.rid(n.channel,n.otaNo):'',g=`${C.chName(n.channel)} ${n.otaNo||'番号なし'}`;let res;
+  if(!id||C.noticeProblem(n))res={result:'held',msg:C.noticeProblem(n)};else{await put('res',id,cur=>{res=C.ingest(cur,n,S.me,now());return res.r||null})}
+  if(res.result==='held'){const hid='h'+n.hash;await put('held',hid,()=>({id:hid,n:C.clone(n),msg:res.msg,at:now()}))}else if(n.heldId)await del('held',n.heldId);
+  S.last.push({id,g,msg:res.result==='held'?'保留:'+res.msg:res.msg});S.prev.shift()}S.rawText='';S.dirty=false}
+/* ---- 操作 ---- */
+const cur=()=>S.res[S.sel],nav=t=>{location.hash=t};
+const A={
+ demo:()=>run(async()=>{const s=window.Sample.make(today(),C);toast('説明用データを登録しています…');await saveM({...s.masters,rev:S.m.rev||0});for(const r of s.res)await put('res',r.id,()=>r);toast('説明用データを登録しました')}),
+ open(e){S.sel=e.dataset.id;S.dirty=false;S.fs==='todo'&&C.stage(cur())[1]==='ok'&&(S.fs='all');if(S.tab!=='inbox')nav('inbox');else render();scrollTo(0,0)},back(){S.sel='';S.dirty=false;render()},
+ apply:()=>{const keys=$$('.pk:checked').map(x=>x.value);upd(S.sel,r=>C.applyPending(r,keys,S.me,now()),'確定しました')},
+ async reject(){if(await ask('この通知を反映せず、今の内容のままにしますか?履歴には残ります。','反映しない'))upd(S.sel,r=>C.rejectPending(r,S.me,now(),''),'反映しませんでした')},
+ ack(e){upd(S.sel,r=>{r=C.clone(r);(r.ack??={})[e.dataset.k]=e.checked;if(!e.checked&&r.review==='done')r.review='pending';C.log(r,S.me,now(),e.checked?'確認事項にチェック':'チェックを外した',e.parentNode.textContent);return r})},
+ confirm:()=>{if(S.dirty)return toast('先に訂正を保存してください');const c=C.confirm(cur(),S.m,S.me,now());c.err?toast(c.err):upd(S.sel,()=>c.r,'確認完了にしました')},
+ hold:()=>upd(S.sel,r=>{r=C.clone(r);r.review=r.review==='hold'?'pending':'hold';C.log(r,S.me,now(),r.review==='hold'?'保留':'保留を解除');return r}),
+ save:()=>{const f={},o={},bad=[];C.F.forEach(x=>{const el=$('#f_'+x.k),raw=el.value.trim(),v=x.type==='area'?raw||null:C.cast(x.k,raw);if(el.value!==String(cur().v[x.k]??'')){if(raw&&v==null)bad.push(x.label);else f[x.k]=v}});if(bad.length)return toast(bad.join('、')+'の書き方を確認してください');const why=$('#why').value;if(!Object.keys(f).length){S.dirty=false;return toast('変更はありません')}upd(S.sel,r=>C.edit(r,f,S.me,now(),why),'訂正を保存しました。確認完了を押し直してください')},
+ undo(){S.dirty=false;render()},
+ addplan(){const r=cur();S.dm=C.clone(S.m);S.dm.plans.push({channel:r.channel,code:r.v.planCode||'',name:r.v.planName||'',inName:'',course:'',roomType:'',meals:'夕朝食',from:'',to:''});nav('master');toast('館内プラン・料理・部屋タイプを入れて保存してください')},
+ goassign(){assignDlg(S.sel)},assign(e){assignDlg(e.dataset.id)},close(){$('#dlg').close()},
+ cardone(){S.cardDate=cur().v.checkin;S.chk=new Set([S.sel]);nav('cards')},
+ copyn(){const a=$$('#dlg [data-d]'),d0=a[0].dataset.d;a.forEach(e=>{if(e.dataset.d!==d0)e.value=a.find(x=>x.dataset.d===d0&&x.dataset.k===e.dataset.k).value})},
+ asok:()=>run(()=>saveAs(true)),astmp:()=>run(()=>saveAs(false)),
+ parse:()=>{S.rawText=$('#raw').value;if(!S.rawText.trim())return toast('通知の本文を入れてください');S.prev.push(...C.splitNotices(S.rawText).map(t=>C.parse(t)));S.dirty=false;render()},
+ sampletext:()=>{S.rawText=window.Sample.make(today(),C).text;render()},
+ drop(e){S.prev.splice(+e.dataset.i,1);render()},commit:()=>run(commit),
+ reheld(e){const h=S.held[e.dataset.id];S.prev.push({...C.clone(h.n),heldId:h.id,fixed:false});render();scrollTo(0,0)},
+ async delheld(e){const id=e.dataset.id;if(await ask('この通知を対応済みにして、一覧から消しますか?原文も消えます。','対応済みにする'))run(()=>del('held',id))},
+ direct(){const at=now();S.prev.push({channel:'macra',otaNo:'',type:'new',noticeAt:at,macraId:'',f:{},bad:[],raw:'画面から登録した直予約',source:'直接登録'});$('#dlg').innerHTML=`<div class="hd"><h2>直予約・旅行会社の予約</h2><button class="b" data-a="dcancel">やめる</button></div><div class="fg"><label>マクラID<input id="d_id"></label>${['guest','checkin','nights','adults','children','infants','rooms','planName','arrival','request'].map(k=>fld(C.FM[k],{v:{},over:{}}).replaceAll('f_','d_')).join('')}</div><div class="row" style="margin-top:12px"><button class="b p" data-a="dsave">登録する</button></div>`;$('#dlg').showModal()},
+ dcancel(){S.prev.pop();$('#dlg').close()},
+ dsave:()=>run(async()=>{const n=S.prev.at(-1),id=C.nf($('#d_id').value);if(!id)throw{msg:'マクラIDを入れてください'};if(S.res[C.rid('macra',id)])throw{msg:'このマクラIDは登録済みです'};const f={};for(const k of['guest','checkin','nights','adults','children','infants','rooms','planName','arrival','request']){const raw=$('#d_'+k).value.trim(),v=C.cast(k,raw);if(raw&&v==null)throw{msg:C.FM[k].label+'の書き方を確認してください'};if(v!=null)f[k]=v}const rest=S.prev.slice(0,-1);Object.assign(n,{otaNo:id,macraId:id,f});S.prev=[n];$('#dlg').close();try{await commit()}finally{S.prev=[...S.prev,...rest]}}),
+ chk(e){e.checked?S.chk.add(e.dataset.id):S.chk.delete(e.dataset.id);render()},
+ chkall(){all().filter(r=>r.v.checkin===S.cardDate&&C.stage(r)[1]==='ok').forEach(r=>S.chk.add(r.id));render()},
+ chknew(){S.chk.clear();all().filter(r=>r.v.checkin===S.cardDate&&C.stage(r)[1]==='ok'&&C.cardState(r,S.m)[1]!=='ok').forEach(r=>S.chk.add(r.id));render()},
+ pdfcards:()=>run(async()=>{const l=all().filter(r=>S.chk.has(r.id)&&r.v.checkin===S.cardDate&&C.stage(r)[1]==='ok'),at=now(),o=l.map(r=>C.printed(r,S.m,S.me,at)),a4=S.m.settings.paper==='A4';toast('PDFを作っています…');const b=await window.Print.pdf(o.map(r=>window.Print.card(r,S.m,r.card.rev,at)),a4?210:148,a4?297:210);await save(`予約カード_${S.cardDate}.pdf`,b);for(let i=0;i<o.length;i++)await put('res',l[i].id,()=>o[i],l[i].rev);toast('PDFを保存しました。開いて印刷してください')}),
+ dm(e){S.date=C.addD(S.date,+e.dataset.n);render()},
+ pdfsheet:()=>run(async()=>{const s=C.sheet(S.date,all(),S.m),rn=(S.sheets[S.date]?.rnum||0)+1,at=now(),d=S.date;const b=await window.Print.pdf(window.Print.sheet(s,S.m,S.kind,rn,at),297,210);await save(`予定表_${S.kind==='kitchen'?'厨房_':''}${d}_改訂${rn}.pdf`,b);await put('sheets',d,()=>({id:d,rnum:rn,at,by:S.me,kind:S.kind,snap:C.sheetSnap(s,S.m)}),S.sheets[d]?.rev||0);toast('PDFを保存しました')}),
+ msel(e){S.msel=e.dataset.id;S.dirty=false;render()},
+ savemid:()=>{const v=C.nf($('#mid').value),o=all().find(r=>r.id!==S.msel&&v&&r.macraId===v);if(o)return toast(`このIDは${o.v.guest}様で使われています`);run(async()=>{await put('res',S.msel,r=>{r=C.clone(r);r.macraId=v;C.log(r,S.me,now(),'マクラIDを登録',v);return r},S.res[S.msel].rev);S.dirty=false;toast('保存しました')})},
+ copy(e){navigator.clipboard.writeText(C.macraItems(S.res[S.msel],S.m)[+e.dataset.i][1]).then(()=>toast('コピーしました'),()=>toast('コピーできません。文字を選んでコピーしてください'))},
+ ms(e){run(()=>put('res',S.msel,r=>C.macraSet(r,S.m,e.dataset.s,S.me,now()),S.res[S.msel].rev))},
+ mcsv:()=>run(async()=>{const l=all().filter(r=>r.status==='active'&&C.stage(r)[1]==='ok'&&r.assign.confirmed);const safe=s=>'"'+String(s??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';const h=['マクラID','経路','予約番号','代表者','宿泊日',...(l[0]?C.macraItems(l[0],S.m).map(x=>x[0]):[]),'反映状態'];await save(`マクラ入力一覧_${today()}.csv`,'﻿'+[h,...l.map(r=>[r.macraId,C.chName(r.channel),r.otaNo,r.v.guest,r.v.checkin,...C.macraItems(r,S.m).map(x=>x[1]),C.macraState(r,S.m)[0]])].map(r=>r.map(safe).join(',')).join('\r\n'))}),
+ madd(e){const t=e.dataset.t;S.dm[t].push({plans:{channel:'*',code:'',name:'',inName:'',course:'',roomType:'',meals:'夕朝食',from:'',to:''},rooms:{no:'',type:'',cap:2,off:''},venues:{name:'',kind:'食事処',cap:10,slots:'18:00,18:30,19:00'}}[t]);S.dirty=true;render()},
+ mdel(e){S.dm[e.dataset.t].splice(+e.dataset.i,1);S.dirty=true;render()},
+ savem:()=>run(async()=>{const m=S.dm;if(m.rooms.some(r=>!r.no)||m.venues.some(v=>!v.name)||m.plans.some(p=>!p.code&&!p.name||!p.course||!p.roomType))throw{msg:'空欄の必須項目があります(プランは名前かコード・料理・部屋タイプ、部屋は番号、会場は名前)'};if(new Set(m.rooms.map(r=>r.no)).size<m.rooms.length)throw{msg:'同じ部屋番号が二度あります'};try{await saveM(m)}catch(e){if(e.code==='conflict')S.dm=null;throw e}S.dm=null;S.dirty=false;toast('設定を保存しました')}),
+ backup:()=>run(()=>save(`予約業務バックアップ_${today()}.json`,JSON.stringify({app:'sekitei',at:now(),m:S.m,res:S.res,sheets:S.sheets,held:S.held}))),
+ async deldemo(){const l=all().filter(r=>r.demo);if(await ask(`説明用の予約${l.length}件を消します。元に戻せません。`,'消す'))run(async()=>{for(const r of l)await del('res',r.id);S.dm=null;toast('消しました。プラン・部屋は設定で実際の内容に直してください')})}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.type!=='checkbox')A[b.dataset.a]?.(b)});
+document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('input',e=>{const t=e.target;if(t.closest('[data-form]'))S.dirty=true;if(t.dataset.mt)S.dm[t.dataset.mt][+t.dataset.i][t.dataset.k]=t.type==='number'?+t.value:t.value;if(t.id==='raw')S.rawText=t.value});
+document.addEventListener('change',e=>{const t=e.target,id=t.id;
+ if(t.type==='checkbox'&&t.dataset.a)return A[t.dataset.a](t);
+ if(t.dataset.hc){const s=S.dm.settings,c=t.dataset.hc;s.hotelCouponChannels=s.hotelCouponChannels.filter(x=>x!==c).concat(t.checked?[c]:[]);S.dirty=true}
+ if(id==='paper'){S.dm.settings.paper=t.value;S.dirty=true}
+ if(t.dataset.pv){S.prev[+t.dataset.pv][t.dataset.k]=t.dataset.k==='noticeAt'?t.value.replace('T',' '):C.nf(t.value);if(t.dataset.k==='otaNo')S.prev[+t.dataset.pv].multi=false;render()}
+ const k={fs:'fs',fd:'fd',fc:'fc',q:'q',kind:'kind',cd:'cardDate',dt:'date'}[id];if(k&&(t.value||!['cd','dt'].includes(id))){S[k]=t.value;if(['fs','fd','fc','q'].includes(id)){S.sel='';S.dirty=false}if(id==='cd')S.chk.clear();render()}
+ if(id==='file'){const l=[...t.files];run(()=>files(l))}
+ if(id==='rec'){const f=t.files[0];run(async()=>{S.rec=C.reconcile(C.csvNotices(await decode(f),'CSV'),all())})}
+ if(id==='restore'){const f=t.files[0];t.value='';(async()=>{let o;try{o=JSON.parse(await f.text())}catch{}if(o?.app!=='sekitei'||!o.res||!o.m)return toast('このシステムのバックアップではありません');const n=Object.keys(o.res).length;if(await ask(`${o.at} のバックアップから予約${n}件と設定を復元します。同じ予約は上書きされます。`,'復元する'))run(async()=>{await saveM({...o.m,rev:S.m.rev||0});for(const[c,x]of[['res',o.res],['sheets',o.sheets||{}],['held',o.held||{}]])for(const k in x)await put(c,k,()=>x[k]);S.dm=null;toast('復元しました')})})()}
+});
+const route=()=>{const t=location.hash.slice(1);S.tab=TABS.some(x=>x[0]===t)?t:'inbox';S.dirty=false;if(S.tab!=='master')S.dm=null;if($('#dlg').open)$('#dlg').close();render();scrollTo(0,0)};
+addEventListener('hashchange',route);
+let nl='';async function loadNames(){if(!user)return;const ids=[...new Set(all().flatMap(r=>r.history.map(h=>h.by)).filter(Boolean))].sort(),k=ids.join();if(!ids.length||k===nl)return;nl=k;const p=await user.profiles(ids);ids.forEach(i=>{names[i]=p[i]?.name||''});if(!S.dirty)render()}
+let rt;const soft=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S.dirty||$('#dlg').open||S.busy){if(S.dirty&&S.sel&&S.tab==='inbox'&&S.openRev?.[S.sel]<S.res[S.sel]?.rev)toast('入力中に、他の担当者がこの予約を更新しました');return}const f=document.activeElement;if(f&&f.id&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)&&f.closest('#main'))return;render()},120)};
+(async()=>{
+ try{({db,user}=await window.Backend.start())}catch(e){console.error(e);db=user=null;S.note='サーバーに接続できません。';S.write=false}
+ if(user){S.me=await user.id()||'';S.admin=await user.canEdit();S.write=(await user.can('data.write'))!==false}
+ S.tab=TABS.some(x=>'#'+x[0]===location.hash)?location.hash.slice(1):'inbox';
+ if(!db){S.note=S.note||'デモ版です。入力内容はこのブラウザだけに保存されます。実際のお客様情報は入れないでください。';try{const o=JSON.parse(localStorage.getItem('sekitei'));if(o?.res)for(const k of['m','res','sheets','held'])S[k]=o[k]||S[k]}catch{}S.ready=true;render();return}
+ const wait=new Set(['res','cfg','sheets','held']),tm=setTimeout(()=>{S.note='保存先の応答がありません。表示が最新でない可能性があります。';S.write=false;S.ready=true;render()},10000);
+ const got=(k,s)=>{if(!s.metadata.fromCache)wait.delete(k);if(!wait.size&&!S.live){S.live=true;clearTimeout(tm);S.note='';S.ready=true;S.write=true;if(user)user.can('data.write').then(v=>{S.write=v!==false;soft()})}if(S.ready)soft()};
+ const dead=e=>{clearTimeout(tm);console.error(e);S.note='保存先との接続が切れました。画面を開き直してください。';S.write=false;S.ready=true;render()};
+ for(const c of['res','sheets','held'])db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x?.id)o[x.id]=x});S[c]=o;got(c,s)},dead);
+ db.doc('cfg/masters').onSnapshot(s=>{const d=s.data();S.m=d?.id?C.clone(d):C.clone(EMPTY);got('cfg',s)},dead);
+})();
+}
+</script>
+</body></html>

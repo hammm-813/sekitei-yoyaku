@@ -56,3 +56,7 @@ Windowsは `start.bat`、Macは `start.command` のダブルクリックでも�
 | `site/sample.js` | 架空の説明用データ |
 | `site/lib/` | PDF.js 3.11.174(Apache-2.0) |
 | `t/test.js` | 業務ルールのテスト(`node t/test.js`) |
+
+## デモページ
+
+`docs/index.html` は、サーバーなしで開けるデモです。`site/` を直したら `python3 build-demo.py` で作り直します。
